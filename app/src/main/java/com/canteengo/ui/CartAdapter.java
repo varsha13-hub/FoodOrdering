@@ -1,0 +1,75 @@
+package com.canteengo.ui;
+
+import android.view.LayoutInflater;
+import android.view.ViewGroup;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+import com.bumptech.glide.Glide;
+import com.canteengo.databinding.ItemCartBinding;
+import com.canteengo.db.CartItemEntity;
+import java.util.ArrayList;
+import java.util.List;
+
+public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder> {
+
+    public interface OnQuantityChangeListener {
+        void onIncrease(CartItemEntity item);
+        void onDecrease(CartItemEntity item);
+    }
+
+    private List<CartItemEntity> items = new ArrayList<>();
+    private final OnQuantityChangeListener listener;
+
+    public CartAdapter(OnQuantityChangeListener listener) {
+        this.listener = listener;
+    }
+
+    public void setItems(List<CartItemEntity> items) {
+        this.items = items;
+        notifyDataSetChanged();
+    }
+
+    @NonNull
+    @Override
+    public CartViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        ItemCartBinding binding = ItemCartBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false);
+        return new CartViewHolder(binding);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull CartViewHolder holder, int position) {
+        holder.bind(items.get(position));
+    }
+
+    @Override
+    public int getItemCount() {
+        return items.size();
+    }
+
+    class CartViewHolder extends RecyclerView.ViewHolder {
+        private final ItemCartBinding binding;
+
+        CartViewHolder(ItemCartBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
+        }
+
+        void bind(CartItemEntity item) {
+            binding.tvCartName.setText(item.name);
+            binding.tvCartPrice.setText(String.format("₹%.2f", item.price * item.quantity));
+            binding.tvQuantity.setText(String.valueOf(item.quantity));
+            Glide.with(binding.ivCartItem.getContext())
+                    .load(item.imageUrl)
+                    .centerCrop()
+                    .into(binding.ivCartItem);
+
+            binding.btnPlus.setOnClickListener(v -> {
+                if (listener != null) listener.onIncrease(item);
+            });
+
+            binding.btnMinus.setOnClickListener(v -> {
+                if (listener != null) listener.onDecrease(item);
+            });
+        }
+    }
+}
