@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     id("androidx.navigation.safeargs")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -42,9 +43,11 @@ dependencies {
     implementation(libs.constraintlayout)
 
     // Room
-    val roomVersion = "2.6.1"
-    implementation("androidx.room:room-runtime:$roomVersion")
-    annotationProcessor("androidx.room:room-compiler:$roomVersion")
+    implementation(libs.room.runtime)
+    annotationProcessor(libs.room.compiler)
+
+    // Firebase - Using direct implementation to ensure resolution
+    implementation("com.google.firebase:firebase-database:21.0.0")
 
     // Retrofit & Gson
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
@@ -60,9 +63,8 @@ dependencies {
     implementation(libs.navigation.ui)
 
     // Lifecycle
-    val lifecycleVersion = "2.7.0"
-    implementation("androidx.lifecycle:lifecycle-viewmodel:$lifecycleVersion")
-    implementation("androidx.lifecycle:lifecycle-livedata:$lifecycleVersion")
+    implementation("androidx.lifecycle:lifecycle-viewmodel:2.7.0")
+    implementation("androidx.lifecycle:lifecycle-livedata:2.7.0")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
