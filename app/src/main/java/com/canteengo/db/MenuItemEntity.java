@@ -1,13 +1,10 @@
 package com.canteengo.db;
 
-import androidx.annotation.NonNull;
-import androidx.room.Entity;
-import androidx.room.PrimaryKey;
-
-@Entity(tableName = "menu_items")
+/**
+ * MenuItem Entity refactored for Firebase.
+ * Room annotations removed. Added a no-arg constructor for Firebase.
+ */
 public class MenuItemEntity {
-    @PrimaryKey
-    @NonNull
     public String id;
     public String name;
     public String description;
@@ -17,7 +14,11 @@ public class MenuItemEntity {
     public boolean isAvailable;
     public int counterNumber;
 
-    public MenuItemEntity(@NonNull String id, String name, String description, double price, String category, String imageUrl, boolean isAvailable, int counterNumber) {
+    public MenuItemEntity() {
+        // Required for Firebase
+    }
+
+    public MenuItemEntity(String id, String name, String description, double price, String category, String imageUrl, boolean isAvailable, int counterNumber) {
         this.id = id;
         this.name = name;
         this.description = description;

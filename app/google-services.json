@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "531056237778",
+    "project_id": "foodordering-cf2bd",
+    "storage_bucket": "foodordering-cf2bd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:531056237778:android:a5bf5ead3896b76c34610b",
+        "android_client_info": {
+          "package_name": "com.canteengo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSAU9cUdPhOCflqkOHmE3eVfUmHs07b9E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -44,7 +44,6 @@ public class PaymentFragment extends Fragment {
     private void processDummyPayment() {
         Toast.makeText(getContext(), "Payment Successful!", Toast.LENGTH_SHORT).show();
         
-        // In a real app, this would be handled via ViewModel
         String orderId = UUID.randomUUID().toString();
         String token = String.valueOf((int) (Math.random() * 900) + 100);
         
@@ -57,18 +56,25 @@ public class PaymentFragment extends Fragment {
                 ""
         );
 
-        // Run on background thread
-        new Thread(() -> {
-            AppDatabase db = AppDatabase.getDatabase(requireContext());
-            db.orderDao().insert(order);
-            db.cartDao().clearCart();
-            
-            requireActivity().runOnUiThread(() -> {
-                PaymentFragmentDirections.ActionPaymentToConfirmation action =
-                        PaymentFragmentDirections.actionPaymentToConfirmation(orderId);
-                Navigation.findNavController(requireView()).navigate(action);
+        AppDatabase db = AppDatabase.getDatabase(requireContext());
+        
+        // Use Firebase to save the order and clear the cart
+        db.orderRef().child(orderId).setValue(order)
+            .addOnSuccessListener(aVoid -> {
+                db.cartRef().removeValue()
+                    .addOnCompleteListener(task -> {
+                        if (isAdded()) {
+                            PaymentFragmentDirections.ActionPaymentToConfirmation action =
+                                    PaymentFragmentDirections.actionPaymentToConfirmation(orderId);
+                            Navigation.findNavController(requireView()).navigate(action);
+                        }
+                    });
+            })
+            .addOnFailureListener(e -> {
+                if (isAdded()) {
+                    Toast.makeText(getContext(), "Failed to place order", Toast.LENGTH_SHORT).show();
+                }
             });
-        }).start();
     }
 
     @Override
