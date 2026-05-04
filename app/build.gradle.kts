@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "com.canteengo"
-    compileSdk = 36
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.canteengo"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
 
@@ -46,7 +46,7 @@ dependencies {
     implementation(libs.room.runtime)
     annotationProcessor(libs.room.compiler)
 
-    // Firebase - Using direct implementation to ensure resolution
+    // Firebase
     implementation("com.google.firebase:firebase-database:21.0.0")
 
     // Retrofit & Gson

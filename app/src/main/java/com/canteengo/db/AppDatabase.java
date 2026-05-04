@@ -8,27 +8,20 @@ import java.util.concurrent.Executors;
 
 /**
  * AppDatabase now provides access to Firebase Realtime Database.
- * Note: You will need to add Firebase dependencies to your build.gradle and
- * add the google-services.json file for this to work.
  */
 public class AppDatabase {
 
     private static volatile AppDatabase INSTANCE;
     private final FirebaseDatabase mDatabase;
+    // Updated to the correct Europe region URL
+    private static final String DB_URL = "https://foodordering-cf2bd-default-rtdb.europe-west1.firebasedatabase.app";
 
-    // Maintaining the executor for compatibility with existing Repository background tasks
     private static final int NUMBER_OF_THREADS = 4;
     public static final ExecutorService databaseWriteExecutor =
             Executors.newFixedThreadPool(NUMBER_OF_THREADS);
 
     private AppDatabase() {
-        mDatabase = FirebaseDatabase.getInstance();
-        // Enable offline persistence to behave similarly to a local database
-        try {
-            mDatabase.setPersistenceEnabled(true);
-        } catch (Exception e) {
-            // persistence must be set before any other usage of the database
-        }
+        mDatabase = FirebaseDatabase.getInstance(DB_URL);
     }
 
     public static AppDatabase getDatabase(final Context context) {
@@ -42,23 +35,14 @@ public class AppDatabase {
         return INSTANCE;
     }
 
-    /**
-     * Get reference to the 'menu_items' node in Firebase
-     */
     public DatabaseReference menuRef() {
         return mDatabase.getReference("menu_items");
     }
 
-    /**
-     * Get reference to the 'carts' node in Firebase
-     */
     public DatabaseReference cartRef() {
         return mDatabase.getReference("carts");
     }
 
-    /**
-     * Get reference to the 'orders' node in Firebase
-     */
     public DatabaseReference orderRef() {
         return mDatabase.getReference("orders");
     }
