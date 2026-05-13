@@ -5,28 +5,35 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
     android:layout_marginVertical="8dp"
-    app:cardCornerRadius="12dp">
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="1.5dp"
+    app:strokeColor="@color/gray_light">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="12dp">
+        android:padding="16dp"
+        android:background="@color/white">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/ivCartItem"
-            android:layout_width="60dp"
-            android:layout_height="60dp"
+            android:layout_width="70dp"
+            android:layout_height="70dp"
             android:scaleType="centerCrop"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium" />
 
         <TextView
             android:id="@+id/tvCartName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:layout_marginStart="16dp"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_dark"
             app:layout_constraintEnd_toStartOf="@id/llQuantity"
             app:layout_constraintStart_toEndOf="@id/ivCartItem"
             app:layout_constraintTop_toTopOf="parent" />
@@ -35,10 +42,11 @@
             android:id="@+id/tvCartPrice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="16dp"
             android:layout_marginTop="4dp"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorPrimary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="@color/primary_blue"
             app:layout_constraintStart_toEndOf="@id/ivCartItem"
             app:layout_constraintTop_toBottomOf="@id/tvCartName" />
 
@@ -48,6 +56,8 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
+            android:background="@drawable/playful_rounded_bg"
+            android:padding="4dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -58,15 +68,19 @@
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:padding="0dp"
-                android:text="-" />
+                android:text="-"
+                android:backgroundTint="@color/bg_cream"
+                android:textColor="@color/primary_blue" />
 
             <TextView
                 android:id="@+id/tvQuantity"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="8dp"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:text="1" />
+                android:layout_marginHorizontal="12dp"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:text="1"
+                android:textColor="@color/text_dark" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPlus"
@@ -74,7 +88,9 @@
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:padding="0dp"
-                android:text="+" />
+                android:text="+"
+                android:backgroundTint="@color/primary_blue"
+                android:textColor="@color/white" />
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

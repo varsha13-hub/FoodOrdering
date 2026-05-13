@@ -55,7 +55,7 @@ public class MenuAdapter extends RecyclerView.Adapter<MenuAdapter.MenuViewHolder
 
         void bind(MenuItemEntity item) {
             binding.tvFoodName.setText(item.name);
-            binding.tvPrice.setText(String.format("₹%.2f", item.price));
+            binding.tvPrice.setText(String.format("₹%.0f", item.price));
             binding.tvCategory.setText(item.category);
             binding.tvCounter.setText("Counter " + item.counterNumber);
             

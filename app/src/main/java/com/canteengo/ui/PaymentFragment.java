@@ -14,6 +14,7 @@ import com.canteengo.db.AppDatabase;
 import com.canteengo.db.OrderEntity;
 import com.canteengo.model.OrderStatus;
 import java.util.UUID;
+import com.canteengo.util.NotificationHelper;
 
 public class PaymentFragment extends Fragment {
 
@@ -33,7 +34,7 @@ public class PaymentFragment extends Fragment {
 
         if (getArguments() != null) {
             amount = PaymentFragmentArgs.fromBundle(getArguments()).getAmount();
-            binding.tvPaymentAmount.setText(String.format("₹%.2f", amount));
+            binding.tvPaymentAmount.setText(String.format("₹%.0f", amount));
         }
 
         binding.btnPayNow.setOnClickListener(v -> {
@@ -55,13 +56,21 @@ public class PaymentFragment extends Fragment {
                 System.currentTimeMillis(),
                 ""
         );
-
         AppDatabase db = AppDatabase.getDatabase(requireContext());
+        com.canteengo.util.SessionManager sessionManager = new com.canteengo.util.SessionManager(requireContext());
+        String studentId = sessionManager.getStudentId();
         
         // Use Firebase to save the order and clear the cart
-        db.orderRef().child(orderId).setValue(order)
+        db.orderRef(studentId).child(orderId).setValue(order)
             .addOnSuccessListener(aVoid -> {
-                db.cartRef().removeValue()
+                NotificationHelper.showOrderNotification(
+                        requireContext(), 
+                        "Order Placed!", 
+                        "Your order #" + orderId.substring(0, 8) + " has been received.", 
+                        orderId
+                );
+                db.cartRef(studentId).removeValue()
+
                     .addOnCompleteListener(task -> {
                         if (isAdded()) {
                             PaymentFragmentDirections.ActionPaymentToConfirmation action =

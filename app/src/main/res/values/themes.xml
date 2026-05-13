@@ -2,7 +2,11 @@
     <!-- Base application theme. -->
     <style name="Base.Theme.FoodOrdering" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/primary_blue</item>
+        <item name="android:windowBackground">@color/bg_cream</item>
+        <item name="android:textColor">@color/text_dark</item>
+        <item name="colorSecondary">@color/accent_yellow</item>
+        <item name="colorAccent">@color/soft_red</item>
     </style>
 
     <style name="Theme.FoodOrdering" parent="Base.Theme.FoodOrdering" />

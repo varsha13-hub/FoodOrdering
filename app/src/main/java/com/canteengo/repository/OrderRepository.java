@@ -14,6 +14,8 @@ import com.google.firebase.database.ValueEventListener;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.canteengo.util.SessionManager;
+
 public class OrderRepository {
     private final DatabaseReference orderRef;
     private final DatabaseReference cartRef;
@@ -21,9 +23,12 @@ public class OrderRepository {
     private final MutableLiveData<List<CartItemEntity>> cartItems = new MutableLiveData<>();
 
     public OrderRepository(Application application) {
+        SessionManager sessionManager = new SessionManager(application.getApplicationContext());
+        String studentId = sessionManager.getStudentId();
+        
         AppDatabase db = AppDatabase.getDatabase(application);
-        orderRef = db.orderRef();
-        cartRef = db.cartRef();
+        orderRef = db.orderRef(studentId);
+        cartRef = db.cartRef(studentId);
 
         // Listen for all orders
         orderRef.addValueEventListener(new ValueEventListener() {

@@ -24,8 +24,21 @@ public class ProfileActivity extends AppCompatActivity {
             tvProfileId.setText("Student ID: " + studentId);
         }
 
-        // 2. Logout Button Logic
+        // 2. Track Orders Button Logic
+        Button btnTrackOrders = findViewById(R.id.btnTrackOrders);
+        btnTrackOrders.setOnClickListener(v -> {
+            Intent intent = new Intent(ProfileActivity.this, MainActivity.class);
+            intent.putExtra("IS_LOGGED_IN", true);
+            intent.putExtra("OPEN_TAB", "orders"); // We'll handle this in MainActivity
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+        });
+
+        // 3. Logout Button Logic
         btnLogout.setOnClickListener(v -> {
+            com.canteengo.util.SessionManager sessionManager = new com.canteengo.util.SessionManager(ProfileActivity.this);
+            sessionManager.logout();
+            
             Intent intent = new Intent(ProfileActivity.this, MainActivity.class);
             // This clears the navigation stack so they can't go back
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

@@ -39,11 +39,11 @@ public class AppDatabase {
         return mDatabase.getReference("menu_items");
     }
 
-    public DatabaseReference cartRef() {
-        return mDatabase.getReference("carts");
+    public DatabaseReference cartRef(String studentId) {
+        return mDatabase.getReference("carts").child(studentId);
     }
 
-    public DatabaseReference orderRef() {
-        return mDatabase.getReference("orders");
+    public DatabaseReference orderRef(String studentId) {
+        return mDatabase.getReference("orders").child(studentId);
     }
 }
