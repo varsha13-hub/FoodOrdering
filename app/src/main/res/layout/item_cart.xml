@@ -5,18 +5,23 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
     android:layout_marginVertical="8dp"
-    app:cardCornerRadius="12dp">
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/card_stroke"
+    app:strokeWidth="1dp"
+    app:cardBackgroundColor="@color/surface_white">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="12dp">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/ivCartItem"
-            android:layout_width="60dp"
-            android:layout_height="60dp"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
             android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -25,8 +30,10 @@
             android:id="@+id/tvCartName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="16dp"
+            android:textStyle="bold"
             android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="@color/text_high_emphasis"
             app:layout_constraintEnd_toStartOf="@id/llQuantity"
             app:layout_constraintStart_toEndOf="@id/ivCartItem"
             app:layout_constraintTop_toTopOf="parent" />
@@ -35,10 +42,11 @@
             android:id="@+id/tvCartPrice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="16dp"
             android:layout_marginTop="4dp"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="?attr/colorPrimary"
+            android:textStyle="bold"
             app:layout_constraintStart_toEndOf="@id/ivCartItem"
             app:layout_constraintTop_toBottomOf="@id/tvCartName" />
 
@@ -48,6 +56,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal"
+            android:background="@drawable/bg_quantity_pill"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -57,15 +66,21 @@
                 style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
                 android:layout_width="32dp"
                 android:layout_height="32dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:padding="0dp"
+                app:cornerRadius="16dp"
+                app:backgroundTint="#F1F2F6"
+                android:textColor="@color/text_high_emphasis"
                 android:text="-" />
 
             <TextView
                 android:id="@+id/tvQuantity"
-                android:layout_width="wrap_content"
+                android:layout_width="32dp"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="8dp"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
+                android:gravity="center"
+                android:textAppearance="?attr/textAppearanceTitleMedium"
+                android:textColor="@color/text_high_emphasis"
                 android:text="1" />
 
             <com.google.android.material.button.MaterialButton
@@ -73,7 +88,12 @@
                 style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
                 android:layout_width="32dp"
                 android:layout_height="32dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:padding="0dp"
+                app:cornerRadius="16dp"
+                app:backgroundTint="?attr/colorPrimary"
+                android:textColor="@color/white"
                 android:text="+" />
         </LinearLayout>
 

@@ -22,6 +22,12 @@
     </fragment>
 
     <fragment
+        android:id="@+id/navigation_favorites"
+        android:name="com.canteengo.ui.FavoritesFragment"
+        android:label="Favorites"
+        tools:layout="@layout/fragment_favorites" />
+
+    <fragment
         android:id="@+id/paymentFragment"
         android:name="com.canteengo.ui.PaymentFragment"
         android:label="Payment"

@@ -12,19 +12,48 @@ import java.util.List;
 
 public class MenuAdapter extends RecyclerView.Adapter<MenuAdapter.MenuViewHolder> {
 
-    public interface OnAddToCartClickListener {
+    public interface OnMenuInteractionListener {
         void onAddToCart(MenuItemEntity item);
+        void onToggleFavorite(MenuItemEntity item);
     }
 
     private List<MenuItemEntity> items = new ArrayList<>();
-    private final OnAddToCartClickListener listener;
+    private List<MenuItemEntity> itemsFull = new ArrayList<>();
+    private final OnMenuInteractionListener listener;
 
-    public MenuAdapter(OnAddToCartClickListener listener) {
+    public MenuAdapter(OnMenuInteractionListener listener) {
         this.listener = listener;
     }
 
     public void setItems(List<MenuItemEntity> items) {
-        this.items = items;
+        this.items = new ArrayList<>(items);
+        this.itemsFull = new ArrayList<>(items);
+        notifyDataSetChanged();
+    }
+
+    private String currentCategory = "All";
+    private String currentQuery = "";
+
+    public void filterByCategory(String category) {
+        this.currentCategory = category;
+        applyFilters();
+    }
+
+    public void filterByQuery(String query) {
+        this.currentQuery = query;
+        applyFilters();
+    }
+
+    private void applyFilters() {
+        items.clear();
+        String text = currentQuery == null ? "" : currentQuery.toLowerCase().trim();
+        for (MenuItemEntity item : itemsFull) {
+            boolean matchesCategory = currentCategory.equals("All") || item.category.equalsIgnoreCase(currentCategory);
+            boolean matchesSearch = text.isEmpty() || item.name.toLowerCase().contains(text) || item.category.toLowerCase().contains(text);
+            if (matchesCategory && matchesSearch) {
+                items.add(item);
+            }
+        }
         notifyDataSetChanged();
     }
 
@@ -60,7 +89,7 @@ public class MenuAdapter extends RecyclerView.Adapter<MenuAdapter.MenuViewHolder
             binding.tvCounter.setText("Counter " + item.counterNumber);
             
             Glide.with(binding.ivFoodImage.getContext())
-                    .load(item.imageUrl)
+                    .load(item.imageResId)
                     .centerCrop()
                     .placeholder(android.R.drawable.ic_menu_gallery)
                     .into(binding.ivFoodImage);
@@ -68,6 +97,15 @@ public class MenuAdapter extends RecyclerView.Adapter<MenuAdapter.MenuViewHolder
             binding.btnAddToCart.setOnClickListener(v -> {
                 if (listener != null) {
                     listener.onAddToCart(item);
+                }
+            });
+
+            binding.btnFavorite.setIconResource(item.isFavorite ? 
+                    android.R.drawable.btn_star_big_on : android.R.drawable.btn_star_big_off);
+            
+            binding.btnFavorite.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onToggleFavorite(item);
                 }
             });
         }

@@ -30,9 +30,10 @@ public class MenuRepository {
                     item.getDescription(), 
                     item.getPrice(), 
                     item.getCategory(), 
-                    item.getImageUrl(), 
+                    item.getImageResId(), 
                     item.isAvailable(),
-                    item.getCounterNumber()
+                    item.getCounterNumber(),
+                    false
                 ));
             }
             menuDao.insertAll(entities);
@@ -41,5 +42,15 @@ public class MenuRepository {
 
     public LiveData<List<MenuItemEntity>> getAllMenuItems() {
         return allMenuItems;
+    }
+
+    public LiveData<List<MenuItemEntity>> getFavoriteMenuItems() {
+        return menuDao.getFavoriteMenuItems();
+    }
+
+    public void updateFavoriteStatus(String id, boolean isFavorite) {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            menuDao.updateFavoriteStatus(id, isFavorite);
+        });
     }
 }

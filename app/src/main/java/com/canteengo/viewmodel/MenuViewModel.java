@@ -21,4 +21,12 @@ public class MenuViewModel extends AndroidViewModel {
     public LiveData<List<MenuItemEntity>> getAllMenuItems() {
         return allMenuItems;
     }
+
+    public LiveData<List<MenuItemEntity>> getFavoriteMenuItems() {
+        return repository.getFavoriteMenuItems();
+    }
+
+    public void toggleFavorite(MenuItemEntity item) {
+        repository.updateFavoriteStatus(item.id, !item.isFavorite);
+    }
 }

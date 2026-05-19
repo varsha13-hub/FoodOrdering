@@ -6,6 +6,7 @@ buildscript {
     }
     dependencies {
         classpath(libs.androidx.navigation.safeargs.gradle.plugin)
+        classpath("com.google.gms:google-services:4.4.1")
     }
 }
 

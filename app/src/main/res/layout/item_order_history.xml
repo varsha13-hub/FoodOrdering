@@ -1,51 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
     android:layout_marginVertical="8dp"
-    app:cardCornerRadius="12dp">
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/card_stroke"
+    app:strokeWidth="1dp"
+    app:cardBackgroundColor="@color/surface_white"
+    app:rippleColor="?attr/colorControlHighlight"
+    android:clickable="true"
+    android:focusable="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:padding="20dp">
 
         <TextView
             android:id="@+id/tvOrderDate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceLabelLarge"
+            android:textAppearance="?attr/textAppearanceBodySmall"
+            android:textColor="@color/text_medium_emphasis"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Nov 24, 2024" />
 
         <TextView
             android:id="@+id/tvOrderId"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
+            android:layout_marginEnd="16dp"
+            android:textStyle="bold"
             android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="@color/text_high_emphasis"
+            app:layout_constraintEnd_toStartOf="@id/tvOrderStatus"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvOrderDate" />
+            app:layout_constraintTop_toBottomOf="@id/tvOrderDate"
+            tools:text="Order #1042" />
 
-        <TextView
+        <com.google.android.material.chip.Chip
             android:id="@+id/tvOrderStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textAppearance="?attr/textAppearanceLabelSmall"
             android:textColor="?attr/colorPrimary"
+            app:chipBackgroundColor="#1A6C5CE7" 
+            app:chipStrokeWidth="0dp"
+            app:chipCornerRadius="8dp"
+            app:chipMinHeight="24dp"
+            app:ensureMinTouchTargetSize="false"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="PLACED" />
 
         <TextView
             android:id="@+id/tvOrderTotal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textStyle="bold"
             android:textAppearance="?attr/textAppearanceTitleMedium"
-            app:layout_constraintBottom_toBottomOf="parent"
+            android:textColor="@color/text_high_emphasis"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvOrderStatus" />
+            app:layout_constraintTop_toBottomOf="@id/tvOrderId"
+            tools:text="₹450.00" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Total:"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="@color/text_medium_emphasis"
+            android:layout_marginEnd="8dp"
+            app:layout_constraintBottom_toBottomOf="@id/tvOrderTotal"
+            app:layout_constraintEnd_toStartOf="@id/tvOrderTotal"
+            app:layout_constraintTop_toTopOf="@id/tvOrderTotal" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

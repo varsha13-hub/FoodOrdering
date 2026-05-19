@@ -9,6 +9,10 @@
         android:icon="@android:drawable/ic_input_add"
         android:title="Cart" />
     <item
+        android:id="@+id/navigation_favorites"
+        android:icon="@android:drawable/btn_star_big_off"
+        android:title="Favorites" />
+    <item
         android:id="@+id/navigation_orders"
         android:icon="@android:drawable/ic_menu_recent_history"
         android:title="Orders" />

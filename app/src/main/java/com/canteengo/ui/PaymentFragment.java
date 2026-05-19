@@ -42,17 +42,20 @@ public class PaymentFragment extends Fragment {
     }
 
     private void processDummyPayment() {
-        Toast.makeText(getContext(), "Payment Successful!", Toast.LENGTH_SHORT).show();
+        com.google.android.material.snackbar.Snackbar.make(binding.getRoot(), "Order placed successfully 🎉", com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
         
         // In a real app, this would be handled via ViewModel
         String orderId = UUID.randomUUID().toString();
         String token = String.valueOf((int) (Math.random() * 900) + 100);
         
+        String[] statuses = {"PLACED", "PREPARING", "READY"};
+        String dynamicStatus = statuses[(int)(Math.random() * 3)];
+        
         OrderEntity order = new OrderEntity(
                 orderId,
                 token,
                 amount,
-                OrderStatus.PLACED.name(),
+                dynamicStatus,
                 System.currentTimeMillis(),
                 ""
         );

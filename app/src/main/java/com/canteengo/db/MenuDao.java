@@ -17,4 +17,10 @@ public interface MenuDao {
 
     @Query("DELETE FROM menu_items")
     void deleteAll();
+
+    @Query("SELECT * FROM menu_items WHERE isFavorite = 1")
+    LiveData<List<MenuItemEntity>> getFavoriteMenuItems();
+
+    @Query("UPDATE menu_items SET isFavorite = :isFavorite WHERE id = :id")
+    void updateFavoriteStatus(String id, boolean isFavorite);
 }

@@ -11,13 +11,13 @@ public class CartItemEntity {
     public String name;
     public double price;
     public int quantity;
-    public String imageUrl;
+    public int imageResId;
 
-    public CartItemEntity(String menuItemId, String name, double price, int quantity, String imageUrl) {
+    public CartItemEntity(String menuItemId, String name, double price, int quantity, int imageResId) {
         this.menuItemId = menuItemId;
         this.name = name;
         this.price = price;
         this.quantity = quantity;
-        this.imageUrl = imageUrl;
+        this.imageResId = imageResId;
     }
 }

@@ -47,6 +47,7 @@ public class CartFragment extends Fragment {
                     cartViewModel.updateCartItem(item);
                 } else {
                     cartViewModel.removeFromCart(item);
+                    com.google.android.material.snackbar.Snackbar.make(binding.getRoot(), item.name + " removed from cart 🗑️", com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
                 }
             }
         });
@@ -56,7 +57,18 @@ public class CartFragment extends Fragment {
         cartViewModel.getCartItems().observe(getViewLifecycleOwner(), items -> {
             adapter.setItems(items);
             calculateTotal(items);
-            binding.btnPlaceOrder.setEnabled(items != null && !items.isEmpty());
+            boolean hasItems = items != null && !items.isEmpty();
+            binding.btnPlaceOrder.setEnabled(hasItems);
+            
+            if (hasItems) {
+                binding.tvEmptyCart.setVisibility(View.GONE);
+                binding.rvCart.setVisibility(View.VISIBLE);
+                binding.cvBottom.setVisibility(View.VISIBLE);
+            } else {
+                binding.tvEmptyCart.setVisibility(View.VISIBLE);
+                binding.rvCart.setVisibility(View.GONE);
+                binding.cvBottom.setVisibility(View.GONE);
+            }
         });
 
         binding.btnPlaceOrder.setOnClickListener(v -> {

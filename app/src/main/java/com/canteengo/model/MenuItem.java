@@ -8,17 +8,17 @@ public class MenuItem implements Serializable {
     private String description;
     private double price;
     private String category;
-    private String imageUrl;
+    private int imageResId;
     private boolean isAvailable;
     private int counterNumber;
 
-    public MenuItem(String id, String name, String description, double price, String category, String imageUrl, boolean isAvailable, int counterNumber) {
+    public MenuItem(String id, String name, String description, double price, String category, int imageResId, boolean isAvailable, int counterNumber) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.price = price;
         this.category = category;
-        this.imageUrl = imageUrl;
+        this.imageResId = imageResId;
         this.isAvailable = isAvailable;
         this.counterNumber = counterNumber;
     }
@@ -28,7 +28,7 @@ public class MenuItem implements Serializable {
     public String getDescription() { return description; }
     public double getPrice() { return price; }
     public String getCategory() { return category; }
-    public String getImageUrl() { return imageUrl; }
+    public int getImageResId() { return imageResId; }
     public boolean isAvailable() { return isAvailable; }
     public int getCounterNumber() { return counterNumber; }
 }
