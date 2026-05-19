@@ -85,7 +85,7 @@ public class CartFragment extends Fragment {
                 totalAmount += item.price * item.quantity;
             }
         }
-        binding.tvTotalPrice.setText(String.format("₹%.2f", totalAmount));
+        binding.tvTotalPrice.setText(String.format("₹%.0f", totalAmount));
     }
 
     @Override

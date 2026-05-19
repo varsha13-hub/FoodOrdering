@@ -14,6 +14,7 @@ import com.canteengo.db.AppDatabase;
 import com.canteengo.db.OrderEntity;
 import com.canteengo.model.OrderStatus;
 import java.util.UUID;
+import com.canteengo.util.NotificationHelper;
 
 public class PaymentFragment extends Fragment {
 
@@ -33,7 +34,7 @@ public class PaymentFragment extends Fragment {
 
         if (getArguments() != null) {
             amount = PaymentFragmentArgs.fromBundle(getArguments()).getAmount();
-            binding.tvPaymentAmount.setText(String.format("₹%.2f", amount));
+            binding.tvPaymentAmount.setText(String.format("₹%.0f", amount));
         }
 
         binding.btnPayNow.setOnClickListener(v -> {
@@ -44,7 +45,6 @@ public class PaymentFragment extends Fragment {
     private void processDummyPayment() {
         com.google.android.material.snackbar.Snackbar.make(binding.getRoot(), "Order placed successfully 🎉", com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
         
-        // In a real app, this would be handled via ViewModel
         String orderId = UUID.randomUUID().toString();
         String token = String.valueOf((int) (Math.random() * 900) + 100);
         
@@ -59,19 +59,34 @@ public class PaymentFragment extends Fragment {
                 System.currentTimeMillis(),
                 ""
         );
+        AppDatabase db = AppDatabase.getDatabase(requireContext());
+        com.canteengo.util.SessionManager sessionManager = new com.canteengo.util.SessionManager(requireContext());
+        String studentId = sessionManager.getStudentId();
+        
+        // Use Firebase to save the order and clear the cart
+        db.orderRef(studentId).child(orderId).setValue(order)
+            .addOnSuccessListener(aVoid -> {
+                NotificationHelper.showOrderNotification(
+                        requireContext(), 
+                        "Order Placed!", 
+                        "Your order #" + orderId.substring(0, 8) + " has been received.", 
+                        orderId
+                );
+                db.cartRef(studentId).removeValue()
 
-        // Run on background thread
-        new Thread(() -> {
-            AppDatabase db = AppDatabase.getDatabase(requireContext());
-            db.orderDao().insert(order);
-            db.cartDao().clearCart();
-            
-            requireActivity().runOnUiThread(() -> {
-                PaymentFragmentDirections.ActionPaymentToConfirmation action =
-                        PaymentFragmentDirections.actionPaymentToConfirmation(orderId);
-                Navigation.findNavController(requireView()).navigate(action);
+                    .addOnCompleteListener(task -> {
+                        if (isAdded()) {
+                            PaymentFragmentDirections.ActionPaymentToConfirmation action =
+                                    PaymentFragmentDirections.actionPaymentToConfirmation(orderId);
+                            Navigation.findNavController(requireView()).navigate(action);
+                        }
+                    });
+            })
+            .addOnFailureListener(e -> {
+                if (isAdded()) {
+                    Toast.makeText(getContext(), "Failed to place order", Toast.LENGTH_SHORT).show();
+                }
             });
-        }).start();
     }
 
     @Override

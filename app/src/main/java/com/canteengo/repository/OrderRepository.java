@@ -1,26 +1,64 @@
 package com.canteengo.repository;
 
 import android.app.Application;
+import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 import com.canteengo.db.AppDatabase;
-import com.canteengo.db.CartDao;
 import com.canteengo.db.CartItemEntity;
-import com.canteengo.db.OrderDao;
 import com.canteengo.db.OrderEntity;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.ValueEventListener;
+import java.util.ArrayList;
 import java.util.List;
 
+import com.canteengo.util.SessionManager;
+
 public class OrderRepository {
-    private final OrderDao orderDao;
-    private final CartDao cartDao;
-    private final LiveData<List<OrderEntity>> allOrders;
-    private final LiveData<List<CartItemEntity>> cartItems;
+    private final DatabaseReference orderRef;
+    private final DatabaseReference cartRef;
+    private final MutableLiveData<List<OrderEntity>> allOrders = new MutableLiveData<>();
+    private final MutableLiveData<List<CartItemEntity>> cartItems = new MutableLiveData<>();
 
     public OrderRepository(Application application) {
+        SessionManager sessionManager = new SessionManager(application.getApplicationContext());
+        String studentId = sessionManager.getStudentId();
+        
         AppDatabase db = AppDatabase.getDatabase(application);
-        orderDao = db.orderDao();
-        cartDao = db.cartDao();
-        allOrders = orderDao.getAllOrders();
-        cartItems = cartDao.getCartItems();
+        orderRef = db.orderRef(studentId);
+        cartRef = db.cartRef(studentId);
+
+        // Listen for all orders
+        orderRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<OrderEntity> orders = new ArrayList<>();
+                for (DataSnapshot ds : snapshot.getChildren()) {
+                    OrderEntity order = ds.getValue(OrderEntity.class);
+                    if (order != null) orders.add(order);
+                }
+                allOrders.setValue(orders);
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        });
+
+        // Listen for cart items
+        cartRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<CartItemEntity> items = new ArrayList<>();
+                for (DataSnapshot ds : snapshot.getChildren()) {
+                    CartItemEntity item = ds.getValue(CartItemEntity.class);
+                    if (item != null) items.add(item);
+                }
+                cartItems.setValue(items);
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        });
     }
 
     public LiveData<List<OrderEntity>> getAllOrders() {
@@ -32,29 +70,37 @@ public class OrderRepository {
     }
 
     public void addToCart(CartItemEntity item) {
-        AppDatabase.databaseWriteExecutor.execute(() -> cartDao.insert(item));
+        // Using menuItemId as key to manage quantities easily
+        cartRef.child(item.menuItemId).setValue(item);
     }
 
     public void updateCartItem(CartItemEntity item) {
-        AppDatabase.databaseWriteExecutor.execute(() -> cartDao.update(item));
+        cartRef.child(item.menuItemId).setValue(item);
     }
 
     public void removeFromCart(CartItemEntity item) {
-        AppDatabase.databaseWriteExecutor.execute(() -> cartDao.delete(item));
+        cartRef.child(item.menuItemId).removeValue();
     }
 
     public void clearCart() {
-        AppDatabase.databaseWriteExecutor.execute(cartDao::clearCart);
+        cartRef.removeValue();
     }
 
     public void placeOrder(OrderEntity order) {
-        AppDatabase.databaseWriteExecutor.execute(() -> {
-            orderDao.insert(order);
-            cartDao.clearCart();
-        });
+        orderRef.child(order.orderId).setValue(order)
+                .addOnSuccessListener(aVoid -> clearCart());
     }
 
     public LiveData<OrderEntity> getOrderById(String orderId) {
-        return orderDao.getOrderById(orderId);
+        MutableLiveData<OrderEntity> orderData = new MutableLiveData<>();
+        orderRef.child(orderId).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                orderData.setValue(snapshot.getValue(OrderEntity.class));
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        });
+        return orderData;
     }
 }

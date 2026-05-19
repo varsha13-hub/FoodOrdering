@@ -1,20 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Core Application Colors -->
-    <color name="purple_primary">#6C5CE7</color>
-    <color name="purple_light">#A29BFE</color>
-    <color name="teal_accent">#00B894</color>
-    
-    <!-- Backgrounds & Surfaces -->
-    <color name="background_light">#F8F9FA</color>
-    <color name="surface_white">#FFFFFF</color>
-    <color name="card_stroke">#E0E0E0</color>
-
-    <!-- Typography -->
-    <color name="text_high_emphasis">#2D3436</color>
-    <color name="text_medium_emphasis">#636E72</color>
-
-    <!-- Standard Defaults -->
-    <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="primary_blue">#1A3E9C</color>
+    <color name="bg_cream">#FDF7E7</color>
+    <color name="accent_yellow">#FFD700</color>
+    <color name="soft_red">#FF6B6B</color>
+    <color name="text_dark">#2D3436</color>
+    <color name="gray_light">#F1F2F6</color>
 </resources>

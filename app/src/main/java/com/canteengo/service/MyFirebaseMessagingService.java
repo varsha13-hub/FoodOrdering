@@ -1,7 +1,7 @@
 package com.canteengo.service;
 
 import android.util.Log;
-import androidx.annotation.NonNull;
+import com.canteengo.util.NotificationHelper;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
@@ -10,21 +10,24 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
     private static final String TAG = "FCMService";
 
     @Override
-    public void onMessageReceived(@NonNull RemoteMessage remoteMessage) {
+    public void onMessageReceived(RemoteMessage remoteMessage) {
         super.onMessageReceived(remoteMessage);
-        
+
         Log.d(TAG, "From: " + remoteMessage.getFrom());
 
         if (remoteMessage.getNotification() != null) {
-            Log.d(TAG, "Message Notification Body: " + remoteMessage.getNotification().getBody());
-            // Here we would typically build and show a local Android Notification
+            String title = remoteMessage.getNotification().getTitle();
+            String body = remoteMessage.getNotification().getBody();
+            String orderId = remoteMessage.getData().get("orderId");
+
+            NotificationHelper.showOrderNotification(this, title, body, orderId);
         }
     }
 
     @Override
-    public void onNewToken(@NonNull String token) {
+    public void onNewToken(String token) {
         super.onNewToken(token);
         Log.d(TAG, "Refreshed token: " + token);
-        // Here we would send the token to our server/Firebase Database to associate with the current user/device
+        // In a real app, send this token to your server
     }
 }

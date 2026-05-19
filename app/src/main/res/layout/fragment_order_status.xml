@@ -3,16 +3,31 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="24dp">
+    android:background="@color/bg_cream"
+    android:padding="32dp">
+
+    <ImageButton
+        android:id="@+id/btnBack"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@android:drawable/ic_menu_revert"
+        app:tint="@color/primary_blue"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/tvStatusTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Order Status"
-        android:textAppearance="?attr/textAppearanceHeadlineMedium"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:layout_marginStart="8dp"
+        android:text="Track Order"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="@color/primary_blue"
+        app:layout_constraintStart_toEndOf="@id/btnBack"
+        app:layout_constraintTop_toTopOf="@id/btnBack"
+        app:layout_constraintBottom_toBottomOf="@id/btnBack"/>
 
     <TextView
         android:id="@+id/tvOrderId"
@@ -20,7 +35,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:text="Order #12345"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textSize="16sp"
+        android:textColor="@color/text_dark"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvStatusTitle" />
 
@@ -28,14 +44,18 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
-        app:cardCornerRadius="16dp"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="2dp"
+        app:strokeColor="@color/primary_blue"
         app:layout_constraintTop_toBottomOf="@id/tvOrderId">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="32dp"
+            android:background="@color/white">
 
             <!-- Step 1: Placed -->
             <LinearLayout
@@ -46,23 +66,26 @@
 
                 <ImageView
                     android:id="@+id/ivStepPlaced"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@android:drawable/checkbox_on_background" />
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@android:drawable/checkbox_on_background"
+                    app:tint="@color/primary_blue" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:text="Order Placed"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_marginStart="20dp"
+                    android:text="Order Confirmed"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_dark" />
             </LinearLayout>
 
             <View
-                android:layout_width="2dp"
-                android:layout_height="40dp"
-                android:layout_marginStart="11dp"
-                android:background="?attr/colorOutline" />
+                android:layout_width="4dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="14dp"
+                android:background="@color/primary_blue" />
 
             <!-- Step 2: Preparing -->
             <LinearLayout
@@ -73,23 +96,25 @@
 
                 <ImageView
                     android:id="@+id/ivStepPreparing"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@android:drawable/radiobutton_off_background" />
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@android:drawable/presence_online"
+                    app:tint="@color/gray_light" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:text="Preparing Food"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_marginStart="20dp"
+                    android:text="Cooking Magic"
+                    android:textSize="18sp"
+                    android:textColor="@color/text_dark" />
             </LinearLayout>
 
             <View
-                android:layout_width="2dp"
-                android:layout_height="40dp"
-                android:layout_marginStart="11dp"
-                android:background="?attr/colorOutline" />
+                android:layout_width="4dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="14dp"
+                android:background="@color/gray_light" />
 
             <!-- Step 3: Ready -->
             <LinearLayout
@@ -100,16 +125,18 @@
 
                 <ImageView
                     android:id="@+id/ivStepReady"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@android:drawable/radiobutton_off_background" />
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:src="@android:drawable/star_big_off"
+                    app:tint="@color/gray_light" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:text="Ready for Pickup"
-                    android:textAppearance="?attr/textAppearanceBodyLarge" />
+                    android:layout_marginStart="20dp"
+                    android:text="Ready for Pickup!"
+                    android:textSize="18sp"
+                    android:textColor="@color/text_dark" />
             </LinearLayout>
 
         </LinearLayout>
@@ -118,9 +145,13 @@
     <Button
         android:id="@+id/btnRefresh"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="24dp"
-        android:text="Refresh Status"
+        android:layout_height="64dp"
+        android:layout_marginBottom="16dp"
+        android:text="REFRESH"
+        android:textStyle="bold"
+        android:textColor="@color/white"
+        android:backgroundTint="@color/primary_blue"
+        app:cornerRadius="16dp"
         app:layout_constraintBottom_toBottomOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

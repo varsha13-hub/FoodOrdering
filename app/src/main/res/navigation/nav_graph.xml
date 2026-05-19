@@ -74,4 +74,14 @@
             android:name="orderId"
             app:argType="string" />
     </fragment>
+
+    <fragment
+        android:id="@+id/navigation_profile"
+        android:name="com.canteengo.ui.ProfileFragment"
+        android:label="My Profile"
+        tools:layout="@layout/activity_profile">
+        <action
+            android:id="@+id/action_profile_to_status"
+            app:destination="@id/orderStatusFragment" />
+    </fragment>
 </navigation>

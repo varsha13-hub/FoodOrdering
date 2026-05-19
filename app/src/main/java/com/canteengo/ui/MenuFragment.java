@@ -1,5 +1,6 @@
 package com.canteengo.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,9 +10,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+
+import com.canteengo.ProfileActivity;
 import com.canteengo.databinding.FragmentMenuBinding;
 import com.canteengo.db.CartItemEntity;
-import com.canteengo.db.MenuItemEntity;
 import com.canteengo.viewmodel.CartViewModel;
 import com.canteengo.viewmodel.MenuViewModel;
 
@@ -25,6 +27,7 @@ public class MenuFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        // Initializes View Binding
         binding = FragmentMenuBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
@@ -33,56 +36,36 @@ public class MenuFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        // 1. Initialize ViewModels
         menuViewModel = new ViewModelProvider(this).get(MenuViewModel.class);
         cartViewModel = new ViewModelProvider(this).get(CartViewModel.class);
 
-        adapter = new MenuAdapter(new MenuAdapter.OnMenuInteractionListener() {
+        // 2. Profile Button Logic
+        // This opens the ProfileActivity where the Logout button lives
+        binding.btnProfileHeader.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onAddToCart(MenuItemEntity item) {
-                cartViewModel.addToCart(new CartItemEntity(item.id, item.name, item.price, 1, item.imageResId));
-                com.google.android.material.snackbar.Snackbar.make(view, item.name + " added to cart 🛒", com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+            public void onClick(View v) {
+                Intent intent = new Intent(getActivity(), ProfileActivity.class);
+                // If you want to keep passing the Student ID:
+                String studentId = getActivity().getIntent().getStringExtra("STUDENT_ID");
+                intent.putExtra("STUDENT_ID", studentId);
+                startActivity(intent);
             }
+        });
 
-            @Override
-            public void onToggleFavorite(MenuItemEntity item) {
-                menuViewModel.toggleFavorite(item);
-                String msg = item.isFavorite ? " removed from favorites" : " added to favorites ❤️";
-                com.google.android.material.snackbar.Snackbar.make(binding.getRoot(), item.name + msg, com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
-            }
+        // 3. Setup RecyclerView Adapter
+        adapter = new MenuAdapter(item -> {
+            CartItemEntity cartItem = new CartItemEntity(item.id, item.name, item.price, 1, item.imageUrl);
+            cartViewModel.addToCart(cartItem);
+            Toast.makeText(getContext(), item.name + " added to cart", Toast.LENGTH_SHORT).show();
         });
 
         binding.rvMenu.setAdapter(adapter);
 
+        // 4. Observe Menu Data
         menuViewModel.getAllMenuItems().observe(getViewLifecycleOwner(), items -> {
             if (items != null) {
                 adapter.setItems(items);
-            }
-        });
-
-        binding.searchView.setOnQueryTextListener(new androidx.appcompat.widget.SearchView.OnQueryTextListener() {
-            @Override
-            public boolean onQueryTextSubmit(String query) {
-                adapter.filterByQuery(query);
-                return false;
-            }
-
-            @Override
-            public boolean onQueryTextChange(String newText) {
-                adapter.filterByQuery(newText);
-                return false;
-            }
-        });
-
-        binding.chipGroupCategory.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (!checkedIds.isEmpty()) {
-                int id = checkedIds.get(0);
-                String category = "All";
-                if (id == com.canteengo.R.id.chipBeverages) category = "Beverages";
-                else if (id == com.canteengo.R.id.chipFastFood) category = "Fast Food";
-                else if (id == com.canteengo.R.id.chipNorthIndian) category = "North Indian";
-                else if (id == com.canteengo.R.id.chipSouthIndian) category = "South Indian";
-                else if (id == com.canteengo.R.id.chipSnacks) category = "Snacks";
-                adapter.filterByCategory(category);
             }
         });
     }

@@ -42,8 +42,11 @@ public class OrderConfirmationFragment extends Fragment {
         });
 
         binding.btnTrackStatus.setOnClickListener(v -> {
+            // Fix: Pass orderId as a required argument to the factory method.
+            // In Safe Args, required arguments (without default values) must be provided
+            // as parameters to the action's factory method.
             OrderConfirmationFragmentDirections.ActionConfirmationToStatus action =
-                    OrderConfirmationFragmentDirections.actionConfirmationToStatus(orderId);
+                    OrderConfirmationFragmentDirections.actionConfirmationToStatus(orderId != null ? orderId : "");
             Navigation.findNavController(v).navigate(action);
         });
 

@@ -1,35 +1,49 @@
 package com.canteengo.db;
 
 import android.content.Context;
-import androidx.room.Database;
-import androidx.room.Room;
-import androidx.room.RoomDatabase;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@Database(entities = {MenuItemEntity.class, CartItemEntity.class, OrderEntity.class}, version = 4, exportSchema = false)
-public abstract class AppDatabase extends RoomDatabase {
-
-    public abstract MenuDao menuDao();
-    public abstract CartDao cartDao();
-    public abstract OrderDao orderDao();
+/**
+ * AppDatabase now provides access to Firebase Realtime Database.
+ */
+public class AppDatabase {
 
     private static volatile AppDatabase INSTANCE;
+    private final FirebaseDatabase mDatabase;
+    // Updated to the correct Europe region URL
+    private static final String DB_URL = "https://foodordering-cf2bd-default-rtdb.europe-west1.firebasedatabase.app";
+
     private static final int NUMBER_OF_THREADS = 4;
     public static final ExecutorService databaseWriteExecutor =
             Executors.newFixedThreadPool(NUMBER_OF_THREADS);
+
+    private AppDatabase() {
+        mDatabase = FirebaseDatabase.getInstance(DB_URL);
+    }
 
     public static AppDatabase getDatabase(final Context context) {
         if (INSTANCE == null) {
             synchronized (AppDatabase.class) {
                 if (INSTANCE == null) {
-                    INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
-                                    AppDatabase.class, "canteen_go_database")
-                            .fallbackToDestructiveMigration()
-                            .build();
+                    INSTANCE = new AppDatabase();
                 }
             }
         }
         return INSTANCE;
+    }
+
+    public DatabaseReference menuRef() {
+        return mDatabase.getReference("menu_items");
+    }
+
+    public DatabaseReference cartRef(String studentId) {
+        return mDatabase.getReference("carts").child(studentId);
+    }
+
+    public DatabaseReference orderRef(String studentId) {
+        return mDatabase.getReference("orders").child(studentId);
     }
 }

@@ -42,6 +42,11 @@ public class OrderStatusFragment extends Fragment {
             }
         });
 
+        binding.btnBack.setOnClickListener(v -> {
+            // Navigate to Menu
+            androidx.navigation.Navigation.findNavController(v).navigate(com.canteengo.R.id.navigation_menu);
+        });
+
         binding.btnRefresh.setOnClickListener(v -> {
             // In a real app, this would fetch from API. 
             // Here we just refresh the UI from DB.
