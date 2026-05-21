@@ -58,10 +58,22 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
             binding.tvCartName.setText(item.name);
             binding.tvCartPrice.setText(String.format("₹%.0f", item.price * item.quantity));
             binding.tvQuantity.setText(String.valueOf(item.quantity));
-            Glide.with(binding.ivCartItem.getContext())
-                    .load(item.imageUrl)
-                    .centerCrop()
-                    .into(binding.ivCartItem);
+            int fallbackImage = com.canteengo.R.drawable.img_snack;
+            if (item.imageUrl != null && item.imageUrl.startsWith("img_")) {
+                fallbackImage = binding.ivCartItem.getContext().getResources().getIdentifier(item.imageUrl, "drawable", binding.ivCartItem.getContext().getPackageName());
+                if (fallbackImage == 0) fallbackImage = com.canteengo.R.drawable.img_snack;
+            }
+
+            if (item.imageUrl != null && item.imageUrl.startsWith("http")) {
+                Glide.with(binding.ivCartItem.getContext())
+                        .load(item.imageUrl)
+                        .centerCrop()
+                        .placeholder(fallbackImage)
+                        .into(binding.ivCartItem);
+            } else {
+                binding.ivCartItem.setImageResource(fallbackImage);
+                binding.ivCartItem.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            }
 
             binding.btnPlus.setOnClickListener(v -> {
                 if (listener != null) listener.onIncrease(item);

@@ -88,11 +88,22 @@ public class MenuAdapter extends RecyclerView.Adapter<MenuAdapter.MenuViewHolder
             binding.tvCategory.setText(item.category);
             binding.tvCounter.setText("Counter " + item.counterNumber);
             
-            Glide.with(binding.ivFoodImage.getContext())
-                    .load(item.imageUrl)
-                    .centerCrop()
-                    .placeholder(android.R.drawable.ic_menu_gallery)
-                    .into(binding.ivFoodImage);
+            int fallbackImage = com.canteengo.R.drawable.img_snack;
+            if (item.imageUrl != null && item.imageUrl.startsWith("img_")) {
+                fallbackImage = binding.ivFoodImage.getContext().getResources().getIdentifier(item.imageUrl, "drawable", binding.ivFoodImage.getContext().getPackageName());
+                if (fallbackImage == 0) fallbackImage = com.canteengo.R.drawable.img_snack;
+            }
+
+            if (item.imageUrl != null && item.imageUrl.startsWith("http")) {
+                Glide.with(binding.ivFoodImage.getContext())
+                        .load(item.imageUrl)
+                        .centerCrop()
+                        .placeholder(fallbackImage)
+                        .into(binding.ivFoodImage);
+            } else {
+                binding.ivFoodImage.setImageResource(fallbackImage);
+                binding.ivFoodImage.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            }
 
             binding.btnAddToCart.setOnClickListener(v -> {
                 if (listener != null) {
