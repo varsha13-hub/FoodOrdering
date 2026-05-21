@@ -194,8 +194,8 @@ public class MainActivity extends AppCompatActivity {
                             userData.put("role", role);
                             userData.put("mobile", mobile);
                             
-                            FirebaseFirestore.getInstance().collection("users").document(id)
-                                .set(userData)
+                            FirebaseDatabase.getInstance(DB_URL).getReference("users").child(id)
+                                .setValue(userData)
                                 .addOnSuccessListener(aVoid -> checkRoleAndProceed(id))
                                 .addOnFailureListener(e -> {
                                     Toast.makeText(MainActivity.this, "Failed to save user data", Toast.LENGTH_SHORT).show();
@@ -214,23 +214,19 @@ public class MainActivity extends AppCompatActivity {
         FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
             String token = task.isSuccessful() ? task.getResult() : null;
             if (token != null) {
-                FirebaseFirestore.getInstance().collection("users").document(id)
-                    .update("fcmToken", token);
+                FirebaseDatabase.getInstance(DB_URL).getReference("users").child(id)
+                    .child("fcmToken").setValue(token);
             }
         });
 
-        FirebaseFirestore.getInstance().collection("users").document(id).get()
-            .addOnSuccessListener(documentSnapshot -> {
+        FirebaseDatabase.getInstance(DB_URL).getReference("users").child(id).get()
+            .addOnCompleteListener(task -> {
                 String role = "student";
                 if (id.toLowerCase().startsWith("admin")) {
                     role = "admin";
-                } else if (documentSnapshot.exists() && documentSnapshot.contains("role")) {
-                    role = documentSnapshot.getString("role");
+                } else if (task.isSuccessful() && task.getResult().exists() && task.getResult().hasChild("role")) {
+                    role = task.getResult().child("role").getValue(String.class);
                 }
-                proceedToMainApp(id, role);
-            })
-            .addOnFailureListener(e -> {
-                String role = id.toLowerCase().startsWith("admin") ? "admin" : "student";
                 proceedToMainApp(id, role);
             });
     }
