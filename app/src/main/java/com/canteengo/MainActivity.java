@@ -134,6 +134,7 @@ public class MainActivity extends AppCompatActivity {
     private void setupLoginLogic() {
         EditText etStudentId = findViewById(R.id.etStudentId);
         EditText etPassword = findViewById(R.id.etPassword);
+        EditText etMobile = findViewById(R.id.etMobile);
         Button btnLogin = findViewById(R.id.btnLogin);
         Button btnRegister = findViewById(R.id.btnRegister);
 
@@ -153,8 +154,15 @@ public class MainActivity extends AppCompatActivity {
                 btnRegister.setEnabled(false);
                 btnLogin.setText("LOGGING IN...");
                 
-                // Fast local bypass
-                checkRoleAndProceed(id);
+                mAuth.signInWithEmailAndPassword(id + "@canteengo.com", password)
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            checkRoleAndProceed(id);
+                        } else {
+                            Toast.makeText(MainActivity.this, "Login failed: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
+                            resetButtons(btnLogin, btnRegister);
+                        }
+                    });
             });
         }
 
@@ -162,9 +170,10 @@ public class MainActivity extends AppCompatActivity {
             btnRegister.setOnClickListener(v -> {
                 String id = etStudentId.getText().toString().trim();
                 String password = etPassword.getText().toString().trim();
+                String mobile = etMobile != null ? etMobile.getText().toString().trim() : "";
                 
-                if (id.isEmpty() || password.isEmpty()) {
-                    Toast.makeText(this, "Please enter ID and Password", Toast.LENGTH_SHORT).show();
+                if (id.isEmpty() || password.isEmpty() || mobile.isEmpty()) {
+                    Toast.makeText(this, "Please enter ID, Password, and Mobile Number", Toast.LENGTH_SHORT).show();
                     return;
                 }
                 
@@ -177,8 +186,26 @@ public class MainActivity extends AppCompatActivity {
                 btnRegister.setEnabled(false);
                 btnRegister.setText("REGISTERING...");
                 
-                // Fast local bypass
-                checkRoleAndProceed(id);
+                mAuth.createUserWithEmailAndPassword(id + "@canteengo.com", password)
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            String role = id.toLowerCase().startsWith("admin") ? "admin" : "student";
+                            Map<String, Object> userData = new HashMap<>();
+                            userData.put("role", role);
+                            userData.put("mobile", mobile);
+                            
+                            FirebaseFirestore.getInstance().collection("users").document(id)
+                                .set(userData)
+                                .addOnSuccessListener(aVoid -> checkRoleAndProceed(id))
+                                .addOnFailureListener(e -> {
+                                    Toast.makeText(MainActivity.this, "Failed to save user data", Toast.LENGTH_SHORT).show();
+                                    resetButtons(btnLogin, btnRegister);
+                                });
+                        } else {
+                            Toast.makeText(MainActivity.this, "Registration failed: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
+                            resetButtons(btnLogin, btnRegister);
+                        }
+                    });
             });
         }
     }

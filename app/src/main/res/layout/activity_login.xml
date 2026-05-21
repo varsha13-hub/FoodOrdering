@@ -58,6 +58,17 @@
         android:hint="Password"
         android:inputType="textPassword"
         android:padding="18dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/playful_rounded_bg"
+        android:textColorHint="#95a5a6"/>
+
+    <EditText
+        android:id="@+id/etMobile"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Mobile Number (For Registration)"
+        android:inputType="phone"
+        android:padding="18dp"
         android:layout_marginBottom="32dp"
         android:background="@drawable/playful_rounded_bg"
         android:textColorHint="#95a5a6"/>
