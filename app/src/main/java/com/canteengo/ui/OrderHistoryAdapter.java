@@ -60,7 +60,7 @@ public class OrderHistoryAdapter extends RecyclerView.Adapter<OrderHistoryAdapte
             binding.tvOrderId.setText("Order #" + order.orderId.substring(0, 8));
             binding.tvOrderDate.setText(dateFormat.format(new Date(order.timestamp)));
             binding.tvOrderStatus.setText(order.status);
-            binding.tvOrderTotal.setText(String.format("₹%.2f", order.totalPrice));
+            binding.tvOrderTotal.setText(String.format("₹%.2f", order.totalAmount));
 
             itemView.setOnClickListener(v -> {
                 if (listener != null) listener.onOrderClick(order);

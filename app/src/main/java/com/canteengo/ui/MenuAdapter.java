@@ -89,7 +89,7 @@ public class MenuAdapter extends RecyclerView.Adapter<MenuAdapter.MenuViewHolder
             binding.tvCounter.setText("Counter " + item.counterNumber);
             
             Glide.with(binding.ivFoodImage.getContext())
-                    .load(item.imageResId)
+                    .load(item.imageUrl)
                     .centerCrop()
                     .placeholder(android.R.drawable.ic_menu_gallery)
                     .into(binding.ivFoodImage);

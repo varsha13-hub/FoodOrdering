@@ -14,29 +14,45 @@ public class ProfileActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
 
+        TextView tvProfileTitle = findViewById(R.id.tvProfileTitle);
         TextView tvProfileId = findViewById(R.id.tvProfileId);
+        TextView tvProfileStatus = findViewById(R.id.tvProfileStatus);
+        TextView tvProfilePhone = findViewById(R.id.tvProfilePhone);
         Button btnLogout = findViewById(R.id.btnLogout);
+        Button btnTrackOrders = findViewById(R.id.btnTrackOrders);
 
-        // 1. Get the alphanumeric ID sent from MainActivity
-        String studentId = getIntent().getStringExtra("STUDENT_ID");
+        // Get info from session
+        com.canteengo.util.SessionManager sessionManager = new com.canteengo.util.SessionManager(this);
+        String studentId = sessionManager.getStudentId();
+        String role = sessionManager.getRole();
 
-        if (studentId != null) {
-            tvProfileId.setText("Student ID: " + studentId);
+        if ("admin".equals(role)) {
+            tvProfileTitle.setText("Admin Profile");
+            tvProfileId.setText("Admin ID: " + studentId);
+            tvProfileStatus.setText("Status: Active Administrator");
+            tvProfilePhone.setText("Support: admin@canteengo.com");
+            btnTrackOrders.setText("GO TO DASHBOARD");
+            btnTrackOrders.setOnClickListener(v -> {
+                Intent intent = new Intent(ProfileActivity.this, com.canteengo.admin.AdminDashboardActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+            });
+        } else {
+            if (studentId != null) {
+                tvProfileId.setText("Student ID: " + studentId);
+            }
+            btnTrackOrders.setText("TRACK MY ORDERS");
+            btnTrackOrders.setOnClickListener(v -> {
+                Intent intent = new Intent(ProfileActivity.this, MainActivity.class);
+                intent.putExtra("IS_LOGGED_IN", true);
+                intent.putExtra("OPEN_TAB", "orders"); // We'll handle this in MainActivity
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+            });
         }
 
-        // 2. Track Orders Button Logic
-        Button btnTrackOrders = findViewById(R.id.btnTrackOrders);
-        btnTrackOrders.setOnClickListener(v -> {
-            Intent intent = new Intent(ProfileActivity.this, MainActivity.class);
-            intent.putExtra("IS_LOGGED_IN", true);
-            intent.putExtra("OPEN_TAB", "orders"); // We'll handle this in MainActivity
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-        });
-
-        // 3. Logout Button Logic
+        // Logout Button Logic
         btnLogout.setOnClickListener(v -> {
-            com.canteengo.util.SessionManager sessionManager = new com.canteengo.util.SessionManager(ProfileActivity.this);
             sessionManager.logout();
             
             Intent intent = new Intent(ProfileActivity.this, MainActivity.class);

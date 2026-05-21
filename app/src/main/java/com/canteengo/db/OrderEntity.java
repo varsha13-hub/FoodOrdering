@@ -1,26 +1,30 @@
 package com.canteengo.db;
 
+import java.util.List;
+
 /**
- * Order Entity refactored for Firebase.
+ * Order Entity refactored for Firebase Firestore.
  */
 public class OrderEntity {
     public String orderId;
     public String tokenNumber;
-    public double totalPrice;
+    public double totalAmount;
     public String status;
     public long timestamp;
-    public String itemsJson;
+    public String studentId;
+    public List<CartItemEntity> items;
 
     public OrderEntity() {
-        // Required for Firebase
+        // Required for Firestore
     }
 
-    public OrderEntity(String orderId, String tokenNumber, double totalPrice, String status, long timestamp, String itemsJson) {
+    public OrderEntity(String orderId, String tokenNumber, double totalAmount, String status, long timestamp, String studentId, List<CartItemEntity> items) {
         this.orderId = orderId;
         this.tokenNumber = tokenNumber;
-        this.totalPrice = totalPrice;
+        this.totalAmount = totalAmount;
         this.status = status;
         this.timestamp = timestamp;
-        this.itemsJson = itemsJson;
+        this.studentId = studentId;
+        this.items = items;
     }
 }

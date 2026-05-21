@@ -1,0 +1,95 @@
+package com.canteengo.admin;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.ProgressBar;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import com.canteengo.R;
+import com.canteengo.db.MenuItemEntity;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.firebase.firestore.EventListener;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.firestore.DocumentSnapshot;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class AdminMenuActivity extends AppCompatActivity {
+
+    private RecyclerView rvAdminMenu;
+    private AdminMenuAdapter adapter;
+    private ProgressBar progressBar;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_admin_menu);
+
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+        toolbar.setNavigationOnClickListener(v -> onBackPressed());
+
+        rvAdminMenu = findViewById(R.id.rvAdminMenu);
+        progressBar = findViewById(R.id.progressBar);
+        FloatingActionButton fabAddMenuItem = findViewById(R.id.fabAddMenuItem);
+
+        rvAdminMenu.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new AdminMenuAdapter(this, new ArrayList<>());
+        rvAdminMenu.setAdapter(adapter);
+
+        fabAddMenuItem.setOnClickListener(v -> {
+            startActivity(new Intent(this, AddEditMenuItemActivity.class));
+        });
+
+        fetchMenu();
+    }
+
+    private void fetchMenu() {
+        FirebaseFirestore.getInstance().collection("menu")
+                .addSnapshotListener(new EventListener<QuerySnapshot>() {
+                    @Override
+                    public void onEvent(@Nullable QuerySnapshot value, @Nullable FirebaseFirestoreException error) {
+                        progressBar.setVisibility(View.GONE);
+                        if (error != null || value == null || value.isEmpty()) {
+                            Log.e("AdminMenu", "Listen failed or empty, loading local fallback.");
+                            loadLocalFallback();
+                            return;
+                        }
+
+                        List<MenuItemEntity> items = new ArrayList<>();
+                        for (DocumentSnapshot doc : value.getDocuments()) {
+                            MenuItemEntity item = doc.toObject(MenuItemEntity.class);
+                            if (item != null) {
+                                items.add(item);
+                            }
+                        }
+                        adapter.setMenuItems(items);
+                    }
+                });
+    }
+
+    private void loadLocalFallback() {
+        List<com.canteengo.model.MenuItem> mockItems = com.canteengo.mock.MockMenuData.getMenuItems();
+        List<MenuItemEntity> items = new ArrayList<>();
+        for (com.canteengo.model.MenuItem item : mockItems) {
+            items.add(new MenuItemEntity(
+                item.getId(), item.getName(), item.getDescription(),
+                item.getPrice(), item.getCategory(), item.getImageUrl(),
+                item.isAvailable(), item.getCounterNumber()
+            ));
+        }
+        adapter.setMenuItems(items);
+    }
+
+}

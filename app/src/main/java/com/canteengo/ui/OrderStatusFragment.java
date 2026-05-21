@@ -48,12 +48,18 @@ public class OrderStatusFragment extends Fragment {
         });
 
         binding.btnRefresh.setOnClickListener(v -> {
-            // In a real app, this would fetch from API. 
-            // Here we just refresh the UI from DB.
+            orderViewModel.getOrderById(orderId).observe(getViewLifecycleOwner(), order -> {
+                if (order != null) {
+                    updateUI(order.status);
+                }
+            });
+            android.widget.Toast.makeText(getContext(), "Order status refreshed", android.widget.Toast.LENGTH_SHORT).show();
         });
     }
 
     private void updateUI(String status) {
+        if (status == null) return;
+        
         int activeColor = getResources().getColor(android.R.color.holo_green_dark, null);
         int inactiveColor = getResources().getColor(android.R.color.darker_gray, null);
 
@@ -62,12 +68,12 @@ public class OrderStatusFragment extends Fragment {
         binding.ivStepPreparing.setColorFilter(inactiveColor);
         binding.ivStepReady.setColorFilter(inactiveColor);
 
-        if (status.equals(OrderStatus.PLACED.name())) {
+        if (status.equalsIgnoreCase("Placed") || status.equalsIgnoreCase("Pending") || status.equalsIgnoreCase("Accepted") || status.equalsIgnoreCase(OrderStatus.PLACED.name())) {
             binding.ivStepPlaced.setColorFilter(activeColor);
-        } else if (status.equals(OrderStatus.PREPARING.name())) {
+        } else if (status.equalsIgnoreCase("Preparing") || status.equalsIgnoreCase(OrderStatus.PREPARING.name())) {
             binding.ivStepPlaced.setColorFilter(activeColor);
             binding.ivStepPreparing.setColorFilter(activeColor);
-        } else if (status.equals(OrderStatus.READY.name()) || status.equals(OrderStatus.COMPLETED.name())) {
+        } else if (status.equalsIgnoreCase("Ready") || status.equalsIgnoreCase(OrderStatus.READY.name()) || status.equalsIgnoreCase("Completed") || status.equalsIgnoreCase(OrderStatus.COMPLETED.name())) {
             binding.ivStepPlaced.setColorFilter(activeColor);
             binding.ivStepPreparing.setColorFilter(activeColor);
             binding.ivStepReady.setColorFilter(activeColor);
