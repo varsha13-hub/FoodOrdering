@@ -73,34 +73,40 @@
                 android:textColor="@color/soft_red"
                 tools:text="Counter 4" />
 
-            <RelativeLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
                 android:layout_marginTop="12dp">
 
                 <TextView
                     android:id="@+id/tvPrice"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
-                    android:layout_toStartOf="@id/btnAddToCart"
-                    android:layout_marginEnd="8dp"
-                    android:textSize="22sp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="4dp"
+                    android:maxLines="1"
                     android:textStyle="bold"
                     android:textColor="@color/primary_blue"
-                    tools:text="₹60.00" />
+                    app:autoSizeTextType="uniform"
+                    app:autoSizeMinTextSize="14sp"
+                    app:autoSizeMaxTextSize="22sp"
+                    app:autoSizeStepGranularity="1sp"
+                    tools:text="₹140" />
 
                 <Button
                     android:id="@+id/btnAddToCart"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
+                    android:minWidth="64dp"
+                    android:paddingHorizontal="12dp"
                     android:text="ADD"
                     android:textStyle="bold"
                     android:textColor="@color/white"
                     android:backgroundTint="@color/primary_blue"
                     app:cornerRadius="16dp" />
-            </RelativeLayout>
+            </LinearLayout>
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

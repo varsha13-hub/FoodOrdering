@@ -8,7 +8,6 @@
     <color name="soft_red">#FF6B6B</color>
     <color name="text_dark">#2D3436</color>
     <color name="gray_light">#F1F2F6</color>
-    
     <!-- Added for Admin Panel -->
     <color name="surfaceColor">#FFFFFF</color>
     <color name="secondaryTextColor">#757575</color>
@@ -18,4 +17,5 @@
     <color name="text_medium_emphasis">#99000000</color>
     <color name="card_stroke">#E0E0E0</color>
     <color name="surface_white">#FFFFFF</color>
+    <color name="teal_700">#0F6E56</color>
 </resources>
