@@ -16,8 +16,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.canteengo.R;
+import com.canteengo.db.AppDatabase;
 import com.canteengo.db.MenuItemEntity;
-import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.List;
 
@@ -65,8 +65,7 @@ public class AdminMenuAdapter extends RecyclerView.Adapter<AdminMenuAdapter.Menu
 
         holder.switchAvailable.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (item.isAvailable != isChecked) {
-                FirebaseFirestore.getInstance().collection("menu").document(item.id)
-                        .update("isAvailable", isChecked)
+                AppDatabase.getDatabase(context).menuRef().child(item.id).child("isAvailable").setValue(isChecked)
                         .addOnSuccessListener(aVoid -> Toast.makeText(context, "Availability updated", Toast.LENGTH_SHORT).show())
                         .addOnFailureListener(e -> Toast.makeText(context, "Update failed", Toast.LENGTH_SHORT).show());
             }
@@ -83,8 +82,7 @@ public class AdminMenuAdapter extends RecyclerView.Adapter<AdminMenuAdapter.Menu
                     .setTitle("Delete Item")
                     .setMessage("Are you sure you want to delete this item?")
                     .setPositiveButton("Yes", (dialog, which) -> {
-                        FirebaseFirestore.getInstance().collection("menu").document(item.id)
-                                .delete()
+                        AppDatabase.getDatabase(context).menuRef().child(item.id).removeValue()
                                 .addOnSuccessListener(aVoid -> Toast.makeText(context, "Deleted", Toast.LENGTH_SHORT).show());
                     })
                     .setNegativeButton("No", null)

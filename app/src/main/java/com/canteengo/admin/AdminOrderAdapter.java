@@ -14,9 +14,9 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.canteengo.R;
+import com.canteengo.db.AppDatabase;
 import com.canteengo.db.CartItemEntity;
 import com.canteengo.db.OrderEntity;
-import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -118,8 +118,7 @@ public class AdminOrderAdapter extends RecyclerView.Adapter<AdminOrderAdapter.Or
             }
         }
 
-        FirebaseFirestore.getInstance().collection("orders").document(orderId)
-                .update("status", newStatus);
+        AppDatabase.getDatabase(context).orderRef().child(orderId).child("status").setValue(newStatus);
 
         if (updatedOrder != null) {
             com.canteengo.repository.OrderRepository.notifyLocalOrderUpdated(updatedOrder);

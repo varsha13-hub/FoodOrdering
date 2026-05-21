@@ -3,13 +3,14 @@ package com.canteengo.service;
 import android.util.Log;
 import com.canteengo.util.NotificationHelper;
 import com.canteengo.util.SessionManager;
-import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
 public class MyFirebaseMessagingService extends FirebaseMessagingService {
 
     private static final String TAG = "FCMService";
+    private static final String DB_URL = "https://foodordering-cf2bd-default-rtdb.europe-west1.firebasedatabase.app";
 
     @Override
     public void onMessageReceived(RemoteMessage remoteMessage) {
@@ -37,9 +38,9 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         SessionManager sessionManager = new SessionManager(this);
         String studentId = sessionManager.getStudentId();
         if (!studentId.equals("anonymous")) {
-            FirebaseFirestore.getInstance().collection("users").document(studentId)
-                    .update("fcmToken", token)
-                    .addOnFailureListener(e -> Log.e(TAG, "Failed to update token in Firestore", e));
+            FirebaseDatabase.getInstance(DB_URL).getReference("users").child(studentId)
+                    .child("fcmToken").setValue(token)
+                    .addOnFailureListener(e -> Log.e(TAG, "Failed to update token in RTDB", e));
         }
     }
 }

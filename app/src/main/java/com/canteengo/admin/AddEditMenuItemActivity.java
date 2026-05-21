@@ -16,9 +16,9 @@ import androidx.appcompat.widget.Toolbar;
 
 import com.bumptech.glide.Glide;
 import com.canteengo.R;
+import com.canteengo.db.AppDatabase;
 import com.canteengo.db.MenuItemEntity;
 import com.google.android.material.textfield.TextInputEditText;
-import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 
@@ -91,11 +91,11 @@ public class AddEditMenuItemActivity extends AppCompatActivity {
 
     private void loadExistingItem() {
         progressBar.setVisibility(View.VISIBLE);
-        FirebaseFirestore.getInstance().collection("menu").document(itemId)
+        AppDatabase.getDatabase(this).menuRef().child(itemId)
                 .get()
-                .addOnSuccessListener(documentSnapshot -> {
+                .addOnSuccessListener(dataSnapshot -> {
                     progressBar.setVisibility(View.GONE);
-                    MenuItemEntity item = documentSnapshot.toObject(MenuItemEntity.class);
+                    MenuItemEntity item = dataSnapshot.getValue(MenuItemEntity.class);
                     if (item != null) {
                         etName.setText(item.name);
                         etDescription.setText(item.description);
@@ -142,7 +142,7 @@ public class AddEditMenuItemActivity extends AppCompatActivity {
             uploadImageAndSave(name, desc, price, category, counter, isAvailable);
         } else {
             String imageUrlToSave = existingImageUrl != null ? existingImageUrl : "img_snack";
-            saveToFirestore(name, desc, price, category, counter, isAvailable, imageUrlToSave);
+            saveToDatabase(name, desc, price, category, counter, isAvailable, imageUrlToSave);
         }
     }
 
@@ -152,7 +152,7 @@ public class AddEditMenuItemActivity extends AppCompatActivity {
 
         fileReference.putFile(imageUri)
                 .addOnSuccessListener(taskSnapshot -> fileReference.getDownloadUrl().addOnSuccessListener(uri -> {
-                    saveToFirestore(name, desc, price, category, counter, isAvailable, uri.toString());
+                    saveToDatabase(name, desc, price, category, counter, isAvailable, uri.toString());
                 }))
                 .addOnFailureListener(e -> {
                     progressBar.setVisibility(View.GONE);
@@ -161,12 +161,12 @@ public class AddEditMenuItemActivity extends AppCompatActivity {
                 });
     }
 
-    private void saveToFirestore(String name, String desc, double price, String category, int counter, boolean isAvailable, String imageUrl) {
+    private void saveToDatabase(String name, String desc, double price, String category, int counter, boolean isAvailable, String imageUrl) {
         String finalId = itemId != null ? itemId : UUID.randomUUID().toString();
         MenuItemEntity newItem = new MenuItemEntity(finalId, name, desc, price, category, imageUrl, isAvailable, counter);
 
-        FirebaseFirestore.getInstance().collection("menu").document(finalId)
-                .set(newItem)
+        AppDatabase.getDatabase(this).menuRef().child(finalId)
+                .setValue(newItem)
                 .addOnSuccessListener(aVoid -> {
                     progressBar.setVisibility(View.GONE);
                     Toast.makeText(this, "Item Saved Successfully", Toast.LENGTH_SHORT).show();

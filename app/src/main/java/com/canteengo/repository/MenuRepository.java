@@ -11,52 +11,51 @@ import com.canteengo.db.AppDatabase;
 import com.canteengo.db.MenuItemEntity;
 import com.canteengo.mock.MockMenuData;
 import com.canteengo.model.MenuItem;
-import com.google.firebase.firestore.CollectionReference;
-import com.google.firebase.firestore.EventListener;
-import com.google.firebase.firestore.FirebaseFirestoreException;
-import com.google.firebase.firestore.QuerySnapshot;
-import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class MenuRepository {
     private static final String TAG = "MenuRepository";
-    private final CollectionReference menuRef;
+    private final DatabaseReference menuRef;
     private final MutableLiveData<List<MenuItemEntity>> allMenuItems = new MutableLiveData<>();
 
     public MenuRepository(Application application) {
         AppDatabase db = AppDatabase.getDatabase(application);
         menuRef = db.menuRef();
         
-        Log.d(TAG, "Connecting to Firestore at: " + menuRef.getPath());
+        Log.d(TAG, "Connecting to RTDB at: menu");
 
-        // Force an update of the database with the latest mock data (including fixes and new items)
+        // Force an update of the database with the latest mock data
         seedDatabase();
 
-        menuRef.addSnapshotListener(new EventListener<QuerySnapshot>() {
+        menuRef.addValueEventListener(new ValueEventListener() {
             @Override
-            public void onEvent(@Nullable QuerySnapshot value, @Nullable FirebaseFirestoreException error) {
-                if (error != null) {
-                    Log.e(TAG, "Firestore Read Error: " + error.getMessage());
-                    loadMockDataFallback();
-                    return;
-                }
-
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
                 List<MenuItemEntity> items = new ArrayList<>();
-                if (value != null && !value.isEmpty()) {
-                    for (DocumentSnapshot doc : value.getDocuments()) {
-                        MenuItemEntity item = doc.toObject(MenuItemEntity.class);
+                if (snapshot.exists()) {
+                    for (DataSnapshot doc : snapshot.getChildren()) {
+                        MenuItemEntity item = doc.getValue(MenuItemEntity.class);
                         if (item != null) {
                             items.add(item);
                         }
                     }
-                    Log.d(TAG, "Loaded " + items.size() + " items from Firestore");
+                    Log.d(TAG, "Loaded " + items.size() + " items from RTDB");
                     allMenuItems.setValue(items);
                 } else {
-                    Log.d(TAG, "Firestore returned empty menu, loading mock data fallback...");
+                    Log.d(TAG, "RTDB returned empty menu, loading mock data fallback...");
                     loadMockDataFallback();
                 }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e(TAG, "RTDB Read Error: " + error.getMessage());
+                loadMockDataFallback();
             }
         });
     }
@@ -76,7 +75,7 @@ public class MenuRepository {
 
     private void seedDatabase() {
         List<MenuItem> mockItems = MockMenuData.getMenuItems();
-        Log.d(TAG, "Syncing " + mockItems.size() + " items to Firestore...");
+        Log.d(TAG, "Syncing " + mockItems.size() + " items to RTDB...");
 
         for (MenuItem item : mockItems) {
             MenuItemEntity entity = new MenuItemEntity(
@@ -85,18 +84,14 @@ public class MenuRepository {
                 item.isAvailable(), item.getCounterNumber()
             );
 
-            // Using .set() will overwrite existing items with the same ID, 
-            // ensuring image URL fixes and new fields are applied.
-            // Note: This seeding might overwrite user favorites if isFavorite is not preserved.
-            // In a real app, you'd check if it exists first or use update().
-            menuRef.document(entity.id).get().addOnSuccessListener(documentSnapshot -> {
-                if (documentSnapshot.exists()) {
-                    Boolean fav = documentSnapshot.getBoolean("isFavorite");
+            menuRef.child(entity.id).get().addOnSuccessListener(dataSnapshot -> {
+                if (dataSnapshot.exists()) {
+                    Boolean fav = dataSnapshot.child("isFavorite").getValue(Boolean.class);
                     if (fav != null) {
                         entity.isFavorite = fav;
                     }
                 }
-                menuRef.document(entity.id).set(entity);
+                menuRef.child(entity.id).setValue(entity);
             });
         }
     }
@@ -118,7 +113,7 @@ public class MenuRepository {
     }
 
     public void updateFavoriteStatus(String id, boolean isFavorite) {
-        menuRef.document(id).update("isFavorite", isFavorite)
+        menuRef.child(id).child("isFavorite").setValue(isFavorite)
                 .addOnSuccessListener(aVoid -> Log.d(TAG, "Favorite status updated"))
                 .addOnFailureListener(e -> Log.e(TAG, "Error updating favorite status", e));
     }

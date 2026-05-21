@@ -22,8 +22,6 @@ import java.util.ArrayList;
 import com.canteengo.util.CouponManager;
 import com.canteengo.util.NotificationHelper;
 import com.canteengo.util.SessionManager;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.DocumentSnapshot;
 
 public class PaymentFragment extends Fragment {
 
@@ -168,11 +166,13 @@ public class PaymentFragment extends Fragment {
         String studentId = sessionManager.getStudentId();
         
         // Fetch cart items
-        db.cartRef(studentId).get().addOnSuccessListener(queryDocumentSnapshots -> {
+        db.cartRef(studentId).get().addOnSuccessListener(dataSnapshot -> {
             List<CartItemEntity> items = new ArrayList<>();
-            for (DocumentSnapshot ds : queryDocumentSnapshots.getDocuments()) {
-                CartItemEntity item = ds.toObject(CartItemEntity.class);
-                if (item != null) items.add(item);
+            if (dataSnapshot.exists()) {
+                for (com.google.firebase.database.DataSnapshot ds : dataSnapshot.getChildren()) {
+                    CartItemEntity item = ds.getValue(CartItemEntity.class);
+                    if (item != null) items.add(item);
+                }
             }
             
             OrderEntity order = new OrderEntity(
@@ -185,7 +185,7 @@ public class PaymentFragment extends Fragment {
                     items
             );
             
-            db.orderRef().document(orderId).set(order)
+            db.orderRef().child(orderId).setValue(order)
                 .addOnSuccessListener(aVoid -> {
                     NotificationHelper.showOrderNotification(
                             requireContext(), 
@@ -195,9 +195,7 @@ public class PaymentFragment extends Fragment {
                     );
                     
                     // Clear cart
-                    for (DocumentSnapshot doc : queryDocumentSnapshots.getDocuments()) {
-                        doc.getReference().delete();
-                    }
+                    db.cartRef(studentId).removeValue();
                     
                     if (isAdded()) {
                         PaymentFragmentDirections.ActionPaymentToConfirmation action =

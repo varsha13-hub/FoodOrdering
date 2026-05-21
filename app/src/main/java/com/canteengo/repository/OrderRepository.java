@@ -9,19 +9,19 @@ import androidx.lifecycle.MutableLiveData;
 import com.canteengo.db.AppDatabase;
 import com.canteengo.db.CartItemEntity;
 import com.canteengo.db.OrderEntity;
-import com.google.firebase.firestore.CollectionReference;
-import com.google.firebase.firestore.EventListener;
-import com.google.firebase.firestore.FirebaseFirestoreException;
-import com.google.firebase.firestore.QuerySnapshot;
-import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.Query;
+import com.google.firebase.database.ValueEventListener;
 import java.util.ArrayList;
 import java.util.List;
 
 import com.canteengo.util.SessionManager;
 
 public class OrderRepository {
-    private final CollectionReference orderRef;
-    private final CollectionReference cartRef;
+    private final DatabaseReference orderRef;
+    private final DatabaseReference cartRef;
     private final MutableLiveData<List<OrderEntity>> allOrders = new MutableLiveData<>();
     private final MutableLiveData<List<CartItemEntity>> cartItems = new MutableLiveData<>();
     private final String studentId;
@@ -58,10 +58,11 @@ public class OrderRepository {
         cartRef = db.cartRef(studentId);
 
         // Listen for all orders of this user
-        orderRef.whereEqualTo("studentId", studentId).addSnapshotListener(new EventListener<QuerySnapshot>() {
+        Query query = orderRef.orderByChild("studentId").equalTo(studentId);
+        query.addValueEventListener(new ValueEventListener() {
             @Override
-            public void onEvent(@Nullable QuerySnapshot value, @Nullable FirebaseFirestoreException error) {
-                if (error != null || value == null || value.isEmpty()) {
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (!snapshot.exists()) {
                     List<OrderEntity> myOrders = new ArrayList<>();
                     for (OrderEntity order : localOrders) {
                         if (order.studentId.equals(studentId)) {
@@ -72,8 +73,8 @@ public class OrderRepository {
                     return;
                 }
                 List<OrderEntity> orders = new ArrayList<>();
-                for (DocumentSnapshot ds : value.getDocuments()) {
-                    OrderEntity order = ds.toObject(OrderEntity.class);
+                for (DataSnapshot ds : snapshot.getChildren()) {
+                    OrderEntity order = ds.getValue(OrderEntity.class);
                     if (order != null) orders.add(order);
                 }
                 // Sync local
@@ -114,24 +115,40 @@ public class OrderRepository {
 
                 allOrders.setValue(orders);
             }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                List<OrderEntity> myOrders = new ArrayList<>();
+                for (OrderEntity order : localOrders) {
+                    if (order.studentId.equals(studentId)) {
+                        myOrders.add(order);
+                    }
+                }
+                allOrders.setValue(myOrders);
+            }
         });
 
         // Listen for cart items
-        cartRef.addSnapshotListener(new EventListener<QuerySnapshot>() {
+        cartRef.addValueEventListener(new ValueEventListener() {
             @Override
-            public void onEvent(@Nullable QuerySnapshot value, @Nullable FirebaseFirestoreException error) {
-                if (error != null || value == null || value.isEmpty()) {
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (!snapshot.exists()) {
                     cartItems.setValue(localCart);
                     return;
                 }
                 List<CartItemEntity> items = new ArrayList<>();
-                for (DocumentSnapshot ds : value.getDocuments()) {
-                    CartItemEntity item = ds.toObject(CartItemEntity.class);
+                for (DataSnapshot ds : snapshot.getChildren()) {
+                    CartItemEntity item = ds.getValue(CartItemEntity.class);
                     if (item != null) items.add(item);
                 }
                 localCart.clear();
                 localCart.addAll(items);
                 cartItems.setValue(items);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                cartItems.setValue(localCart);
             }
         });
     }
@@ -145,7 +162,7 @@ public class OrderRepository {
     }
 
     public void addToCart(CartItemEntity item) {
-        cartRef.document(item.menuItemId).set(item);
+        cartRef.child(item.menuItemId).setValue(item);
         
         boolean found = false;
         for (int i = 0; i < localCart.size(); i++) {
@@ -162,7 +179,7 @@ public class OrderRepository {
     }
 
     public void updateCartItem(CartItemEntity item) {
-        cartRef.document(item.menuItemId).set(item);
+        cartRef.child(item.menuItemId).setValue(item);
         
         for (int i = 0; i < localCart.size(); i++) {
             if (localCart.get(i).menuItemId.equals(item.menuItemId)) {
@@ -174,7 +191,7 @@ public class OrderRepository {
     }
 
     public void removeFromCart(CartItemEntity item) {
-        cartRef.document(item.menuItemId).delete();
+        cartRef.child(item.menuItemId).removeValue();
         
         for (int i = 0; i < localCart.size(); i++) {
             if (localCart.get(i).menuItemId.equals(item.menuItemId)) {
@@ -186,18 +203,14 @@ public class OrderRepository {
     }
 
     public void clearCart() {
-        cartRef.get().addOnSuccessListener(queryDocumentSnapshots -> {
-            for (DocumentSnapshot doc : queryDocumentSnapshots.getDocuments()) {
-                doc.getReference().delete();
-            }
-        });
+        cartRef.removeValue();
         localCart.clear();
         cartItems.setValue(localCart);
     }
 
     public void placeOrder(OrderEntity order) {
         order.studentId = studentId;
-        orderRef.document(order.orderId).set(order)
+        orderRef.child(order.orderId).setValue(order)
                 .addOnSuccessListener(aVoid -> clearCart());
                 
         // Initialize status in SharedPreferences immediately to avoid first-load notification spam
@@ -261,20 +274,27 @@ public class OrderRepository {
     public LiveData<OrderEntity> getOrderById(String orderId) {
         MutableLiveData<OrderEntity> orderData = new MutableLiveData<>();
         
-        // Listen for real-time Firestore updates
-        orderRef.document(orderId).addSnapshotListener((snapshot, error) -> {
-            if (snapshot != null && snapshot.exists()) {
-                OrderEntity onlineOrder = snapshot.toObject(OrderEntity.class);
-                if (onlineOrder != null) {
-                    orderData.setValue(onlineOrder);
-                    // Sync online updates back to static cache
-                    for (int i = 0; i < localOrders.size(); i++) {
-                        if (localOrders.get(i).orderId.equals(onlineOrder.orderId)) {
-                            localOrders.set(i, onlineOrder);
-                            break;
+        // Listen for real-time updates
+        orderRef.child(orderId).addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    OrderEntity onlineOrder = snapshot.getValue(OrderEntity.class);
+                    if (onlineOrder != null) {
+                        orderData.setValue(onlineOrder);
+                        // Sync online updates back to static cache
+                        for (int i = 0; i < localOrders.size(); i++) {
+                            if (localOrders.get(i).orderId.equals(onlineOrder.orderId)) {
+                                localOrders.set(i, onlineOrder);
+                                break;
+                            }
                         }
                     }
                 }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
             }
         });
 

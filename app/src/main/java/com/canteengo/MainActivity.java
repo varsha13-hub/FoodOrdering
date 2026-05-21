@@ -28,7 +28,6 @@ import androidx.core.content.ContextCompat;
 import android.Manifest;
 import android.os.Build;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.messaging.FirebaseMessaging;
 import java.util.HashMap;
 import java.util.Map;

@@ -5,19 +5,19 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.ProgressBar;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.canteengo.R;
+import com.canteengo.db.AppDatabase;
 import com.canteengo.db.MenuItemEntity;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.firebase.firestore.EventListener;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.FirebaseFirestoreException;
-import com.google.firebase.firestore.QuerySnapshot;
-import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,25 +56,32 @@ public class AdminMenuActivity extends AppCompatActivity {
     }
 
     private void fetchMenu() {
-        FirebaseFirestore.getInstance().collection("menu")
-                .addSnapshotListener(new EventListener<QuerySnapshot>() {
+        AppDatabase.getDatabase(this).menuRef()
+                .addValueEventListener(new ValueEventListener() {
                     @Override
-                    public void onEvent(@Nullable QuerySnapshot value, @Nullable FirebaseFirestoreException error) {
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
                         progressBar.setVisibility(View.GONE);
-                        if (error != null || value == null || value.isEmpty()) {
+                        if (!snapshot.exists()) {
                             Log.e("AdminMenu", "Listen failed or empty, loading local fallback.");
                             loadLocalFallback();
                             return;
                         }
 
                         List<MenuItemEntity> items = new ArrayList<>();
-                        for (DocumentSnapshot doc : value.getDocuments()) {
-                            MenuItemEntity item = doc.toObject(MenuItemEntity.class);
+                        for (DataSnapshot doc : snapshot.getChildren()) {
+                            MenuItemEntity item = doc.getValue(MenuItemEntity.class);
                             if (item != null) {
                                 items.add(item);
                             }
                         }
                         adapter.setMenuItems(items);
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        progressBar.setVisibility(View.GONE);
+                        Log.e("AdminMenu", "Database error: " + error.getMessage());
+                        loadLocalFallback();
                     }
                 });
     }
