@@ -2,6 +2,8 @@ package com.canteengo.service;
 
 import android.util.Log;
 import com.canteengo.util.NotificationHelper;
+import com.canteengo.util.SessionManager;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
@@ -18,7 +20,10 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         if (remoteMessage.getNotification() != null) {
             String title = remoteMessage.getNotification().getTitle();
             String body = remoteMessage.getNotification().getBody();
-            String orderId = remoteMessage.getData().get("orderId");
+            String orderId = null;
+            if (remoteMessage.getData() != null && remoteMessage.getData().containsKey("orderId")) {
+                orderId = remoteMessage.getData().get("orderId");
+            }
 
             NotificationHelper.showOrderNotification(this, title, body, orderId);
         }
@@ -28,6 +33,13 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
     public void onNewToken(String token) {
         super.onNewToken(token);
         Log.d(TAG, "Refreshed token: " + token);
-        // In a real app, send this token to your server
+        
+        SessionManager sessionManager = new SessionManager(this);
+        String studentId = sessionManager.getStudentId();
+        if (!studentId.equals("anonymous")) {
+            FirebaseFirestore.getInstance().collection("users").document(studentId)
+                    .update("fcmToken", token)
+                    .addOnFailureListener(e -> Log.e(TAG, "Failed to update token in Firestore", e));
+        }
     }
 }

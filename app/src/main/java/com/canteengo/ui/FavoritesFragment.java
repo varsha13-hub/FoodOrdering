@@ -36,7 +36,7 @@ public class FavoritesFragment extends Fragment {
         adapter = new MenuAdapter(new MenuAdapter.OnMenuInteractionListener() {
             @Override
             public void onAddToCart(MenuItemEntity item) {
-                cartViewModel.addToCart(new CartItemEntity(item.id, item.name, item.price, 1, item.imageResId));
+                cartViewModel.addToCart(new CartItemEntity(item.id, item.name, item.price, 1, item.imageUrl));
                 com.google.android.material.snackbar.Snackbar.make(view, item.name + " added to cart 🛒", com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
             }
 

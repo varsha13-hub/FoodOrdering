@@ -59,7 +59,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.CartViewHolder
             binding.tvCartPrice.setText(String.format("₹%.0f", item.price * item.quantity));
             binding.tvQuantity.setText(String.valueOf(item.quantity));
             Glide.with(binding.ivCartItem.getContext())
-                    .load(item.imageResId)
+                    .load(item.imageUrl)
                     .centerCrop()
                     .into(binding.ivCartItem);
 

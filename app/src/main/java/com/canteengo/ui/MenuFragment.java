@@ -54,10 +54,20 @@ public class MenuFragment extends Fragment {
         });
 
         // 3. Setup RecyclerView Adapter
-        adapter = new MenuAdapter(item -> {
-            CartItemEntity cartItem = new CartItemEntity(item.id, item.name, item.price, 1, item.imageUrl);
-            cartViewModel.addToCart(cartItem);
-            Toast.makeText(getContext(), item.name + " added to cart", Toast.LENGTH_SHORT).show();
+        adapter = new MenuAdapter(new MenuAdapter.OnMenuInteractionListener() {
+            @Override
+            public void onAddToCart(com.canteengo.db.MenuItemEntity item) {
+                CartItemEntity cartItem = new CartItemEntity(item.id, item.name, item.price, 1, item.imageUrl);
+                cartViewModel.addToCart(cartItem);
+                Toast.makeText(getContext(), item.name + " added to cart", Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onToggleFavorite(com.canteengo.db.MenuItemEntity item) {
+                menuViewModel.toggleFavorite(item);
+                String msg = item.isFavorite ? "Removed from favorites" : "Added to favorites ❤️";
+                Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+            }
         });
 
         binding.rvMenu.setAdapter(adapter);

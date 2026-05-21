@@ -12,9 +12,14 @@ import androidx.navigation.Navigation;
 import com.canteengo.databinding.FragmentPaymentBinding;
 import com.canteengo.db.AppDatabase;
 import com.canteengo.db.OrderEntity;
+import com.canteengo.db.CartItemEntity;
 import com.canteengo.model.OrderStatus;
 import java.util.UUID;
+import java.util.ArrayList;
+import java.util.List;
 import com.canteengo.util.NotificationHelper;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.DocumentSnapshot;
 
 public class PaymentFragment extends Fragment {
 
@@ -48,45 +53,57 @@ public class PaymentFragment extends Fragment {
         String orderId = UUID.randomUUID().toString();
         String token = String.valueOf((int) (Math.random() * 900) + 100);
         
-        String[] statuses = {"PLACED", "PREPARING", "READY"};
-        String dynamicStatus = statuses[(int)(Math.random() * 3)];
+        String[] statuses = {"Pending", "Accepted", "Preparing", "Ready"};
+        String dynamicStatus = statuses[(int)(Math.random() * 4)];
         
-        OrderEntity order = new OrderEntity(
-                orderId,
-                token,
-                amount,
-                dynamicStatus,
-                System.currentTimeMillis(),
-                ""
-        );
         AppDatabase db = AppDatabase.getDatabase(requireContext());
         com.canteengo.util.SessionManager sessionManager = new com.canteengo.util.SessionManager(requireContext());
         String studentId = sessionManager.getStudentId();
         
-        // Use Firebase to save the order and clear the cart
-        db.orderRef(studentId).child(orderId).setValue(order)
-            .addOnSuccessListener(aVoid -> {
-                NotificationHelper.showOrderNotification(
-                        requireContext(), 
-                        "Order Placed!", 
-                        "Your order #" + orderId.substring(0, 8) + " has been received.", 
-                        orderId
-                );
-                db.cartRef(studentId).removeValue()
-
-                    .addOnCompleteListener(task -> {
-                        if (isAdded()) {
-                            PaymentFragmentDirections.ActionPaymentToConfirmation action =
-                                    PaymentFragmentDirections.actionPaymentToConfirmation(orderId);
-                            Navigation.findNavController(requireView()).navigate(action);
-                        }
-                    });
-            })
-            .addOnFailureListener(e -> {
-                if (isAdded()) {
-                    Toast.makeText(getContext(), "Failed to place order", Toast.LENGTH_SHORT).show();
-                }
-            });
+        // Fetch cart items
+        db.cartRef(studentId).get().addOnSuccessListener(queryDocumentSnapshots -> {
+            List<CartItemEntity> items = new ArrayList<>();
+            for (DocumentSnapshot ds : queryDocumentSnapshots.getDocuments()) {
+                CartItemEntity item = ds.toObject(CartItemEntity.class);
+                if (item != null) items.add(item);
+            }
+            
+            OrderEntity order = new OrderEntity(
+                    orderId,
+                    token,
+                    amount,
+                    dynamicStatus,
+                    System.currentTimeMillis(),
+                    studentId,
+                    items
+            );
+            
+            db.orderRef().document(orderId).set(order)
+                .addOnSuccessListener(aVoid -> {
+                    NotificationHelper.showOrderNotification(
+                            requireContext(), 
+                            "Order Placed!", 
+                            "Your order #" + orderId.substring(0, 8) + " has been received.", 
+                            orderId
+                    );
+                    
+                    // Clear cart
+                    for (DocumentSnapshot doc : queryDocumentSnapshots.getDocuments()) {
+                        doc.getReference().delete();
+                    }
+                    
+                    if (isAdded()) {
+                        PaymentFragmentDirections.ActionPaymentToConfirmation action =
+                                PaymentFragmentDirections.actionPaymentToConfirmation(orderId);
+                        Navigation.findNavController(requireView()).navigate(action);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    if (isAdded()) {
+                        Toast.makeText(getContext(), "Failed to place order", Toast.LENGTH_SHORT).show();
+                    }
+                });
+        });
     }
 
     @Override

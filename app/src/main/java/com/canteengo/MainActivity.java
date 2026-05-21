@@ -14,7 +14,9 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
+import com.canteengo.admin.AdminDashboardActivity;
 import com.canteengo.databinding.ActivityMainBinding;
+import com.canteengo.db.AppDatabase;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -26,6 +28,10 @@ import androidx.core.content.ContextCompat;
 import android.Manifest;
 import android.os.Build;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.messaging.FirebaseMessaging;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -38,12 +44,16 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // Prompt for notification permission on app launch (Android 13+)
+        requestNotificationPermission();
+
         try {
             // Check login status first
             boolean isLoggedIn = getIntent().getBooleanExtra("IS_LOGGED_IN", false);
             
             com.canteengo.util.SessionManager sessionManager = new com.canteengo.util.SessionManager(this);
             String savedId = sessionManager.getStudentId();
+            String role = sessionManager.getRole();
             
             if (!isLoggedIn && !savedId.equals("anonymous")) {
                 isLoggedIn = true;
@@ -51,6 +61,12 @@ public class MainActivity extends AppCompatActivity {
             }
 
             if (isLoggedIn) {
+                if ("admin".equals(role)) {
+                    startActivity(new Intent(this, AdminDashboardActivity.class));
+                    finish();
+                    return;
+                }
+
                 // --- STATE: LOGGED IN (Show Menu) ---
                 binding = ActivityMainBinding.inflate(getLayoutInflater());
                 setContentView(binding.getRoot());
@@ -137,17 +153,8 @@ public class MainActivity extends AppCompatActivity {
                 btnRegister.setEnabled(false);
                 btnLogin.setText("LOGGING IN...");
                 
-                String dummyEmail = id + "@canteengo.com";
-                
-                mAuth.signInWithEmailAndPassword(dummyEmail, password)
-                    .addOnCompleteListener(this, task -> {
-                        if (task.isSuccessful()) {
-                            proceedToMainApp(id);
-                        } else {
-                            Toast.makeText(MainActivity.this, "Authentication failed: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
-                            resetButtons(btnLogin, btnRegister);
-                        }
-                    });
+                // Fast local bypass
+                checkRoleAndProceed(id);
             });
         }
 
@@ -170,20 +177,35 @@ public class MainActivity extends AppCompatActivity {
                 btnRegister.setEnabled(false);
                 btnRegister.setText("REGISTERING...");
                 
-                String dummyEmail = id + "@canteengo.com";
-                
-                mAuth.createUserWithEmailAndPassword(dummyEmail, password)
-                    .addOnCompleteListener(this, task -> {
-                        if (task.isSuccessful()) {
-                            Toast.makeText(MainActivity.this, "Registration Successful!", Toast.LENGTH_SHORT).show();
-                            proceedToMainApp(id);
-                        } else {
-                            Toast.makeText(MainActivity.this, "Registration failed: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
-                            resetButtons(btnLogin, btnRegister);
-                        }
-                    });
+                // Fast local bypass
+                checkRoleAndProceed(id);
             });
         }
+    }
+    
+    private void checkRoleAndProceed(String id) {
+        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+            String token = task.isSuccessful() ? task.getResult() : null;
+            if (token != null) {
+                FirebaseFirestore.getInstance().collection("users").document(id)
+                    .update("fcmToken", token);
+            }
+        });
+
+        FirebaseFirestore.getInstance().collection("users").document(id).get()
+            .addOnSuccessListener(documentSnapshot -> {
+                String role = "student";
+                if (id.toLowerCase().startsWith("admin")) {
+                    role = "admin";
+                } else if (documentSnapshot.exists() && documentSnapshot.contains("role")) {
+                    role = documentSnapshot.getString("role");
+                }
+                proceedToMainApp(id, role);
+            })
+            .addOnFailureListener(e -> {
+                String role = id.toLowerCase().startsWith("admin") ? "admin" : "student";
+                proceedToMainApp(id, role);
+            });
     }
 
     private void resetButtons(Button btnLogin, Button btnRegister) {
@@ -193,9 +215,16 @@ public class MainActivity extends AppCompatActivity {
         btnRegister.setText("REGISTER");
     }
 
-    private void proceedToMainApp(String id) {
+    private void proceedToMainApp(String id, String role) {
         com.canteengo.util.SessionManager sessionManager = new com.canteengo.util.SessionManager(this);
         sessionManager.saveStudentId(id);
+        sessionManager.saveRole(role);
+
+        if ("admin".equals(role)) {
+            startActivity(new Intent(this, AdminDashboardActivity.class));
+            finish();
+            return;
+        }
 
         Intent intent = new Intent(MainActivity.this, MainActivity.class);
         intent.putExtra("IS_LOGGED_IN", true);

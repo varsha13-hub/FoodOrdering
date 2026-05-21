@@ -7,6 +7,7 @@ public class SessionManager {
 
     private static final String PREF_NAME = "CanteenGoSession";
     private static final String KEY_STUDENT_ID = "student_id";
+    private static final String KEY_ROLE = "role";
 
     private final SharedPreferences pref;
     private final SharedPreferences.Editor editor;
@@ -23,6 +24,15 @@ public class SessionManager {
 
     public String getStudentId() {
         return pref.getString(KEY_STUDENT_ID, "anonymous");
+    }
+
+    public void saveRole(String role) {
+        editor.putString(KEY_ROLE, role);
+        editor.apply();
+    }
+
+    public String getRole() {
+        return pref.getString(KEY_ROLE, "student");
     }
 
     public void logout() {
