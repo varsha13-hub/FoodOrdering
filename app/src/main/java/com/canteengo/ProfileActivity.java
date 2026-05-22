@@ -39,7 +39,7 @@ public class ProfileActivity extends AppCompatActivity {
             });
         } else {
             if (studentId != null) {
-                tvProfileId.setText("Student ID: " + studentId);
+                tvProfileId.setText("Username: " + studentId);
             }
             btnTrackOrders.setText("TRACK MY ORDERS");
             btnTrackOrders.setOnClickListener(v -> {

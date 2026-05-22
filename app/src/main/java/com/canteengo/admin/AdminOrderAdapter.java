@@ -55,7 +55,7 @@ public class AdminOrderAdapter extends RecyclerView.Adapter<AdminOrderAdapter.Or
             holder.tvOrderId.setText("Order #" + (order.orderId != null ? order.orderId : "UNKNOWN"));
         }
         holder.tvOrderTotal.setText(String.format(Locale.getDefault(), "₹%.2f", order.totalAmount));
-        holder.tvCustomerName.setText("Student: " + (order.studentId != null ? order.studentId : "Unknown"));
+        holder.tvCustomerName.setText("Username: " + (order.studentId != null ? order.studentId : "Unknown"));
         
         StringBuilder itemsBuilder = new StringBuilder("Items: ");
         if (order.items != null) {

@@ -44,7 +44,7 @@
         android:id="@+id/etStudentId"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Student ID"
+        android:hint="Username"
         android:inputType="text"
         android:padding="18dp"
         android:layout_marginBottom="16dp"

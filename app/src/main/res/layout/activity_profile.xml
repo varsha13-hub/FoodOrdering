@@ -25,7 +25,7 @@
         android:id="@+id/tvProfileTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Student Profile"
+        android:text="User Profile"
         android:textSize="32sp"
         android:textStyle="bold"
         android:textColor="@color/primary_blue"
