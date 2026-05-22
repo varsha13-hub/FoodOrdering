@@ -37,7 +37,7 @@ public class AppDatabase {
 
     // --- Database References ---
     public DatabaseReference menuRef() {
-        return mDatabase.getReference("menu");
+        return mDatabase.getReference("menu_items");
     }
 
     public DatabaseReference cartRef(String studentId) {
